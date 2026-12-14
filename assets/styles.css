@@ -246,31 +246,115 @@ code {
 
 .code-block {
   position: relative;
-  margin: 1rem 0;
-  border-radius: 10px;
+  margin: 1.1rem 0;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid #334155;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+  background: #0d1117;
 }
 
 .code-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #0f172a;
-  color: #94a3b8;
-  padding: 0.4rem 0.9rem;
+  background: #161b22;
+  color: #8b949e;
+  padding: 0.5rem 1rem;
   font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 1px solid #30363d;
   direction: ltr;
+}
+
+.code-header::before {
+  content: "● ● ●";
+  letter-spacing: 2px;
+  font-size: 0.65rem;
+  color: #484f58;
+  margin-right: 0.75rem;
+}
+
+.code-header span {
+  margin-right: auto;
+  color: #79c0ff;
 }
 
 .code-block pre {
   margin: 0;
-  padding: 1rem;
-  background: var(--code-bg);
-  color: var(--code-text);
+  padding: 1.1rem 1.25rem;
+  background: #0d1117;
+  color: #e6edf3;
   overflow-x: auto;
-  font-size: 0.88rem;
-  line-height: 1.6;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  tab-size: 4;
+}
+
+.code-block pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Syntax Highlighting Tokens (GitHub Dark / VS Code inspired) */
+.tok-kw  { color: #ff7b72; font-weight: 600; }
+.tok-lib { color: #ffa657; }
+.tok-fn  { color: #d2a8ff; }
+.tok-str { color: #a5d6ff; }
+.tok-num { color: #79c0ff; }
+.tok-cmt { color: #8b949e; font-style: italic; }
+.tok-dec { color: #7ee787; }
+
+/* Site-wide Comments Widget */
+.comments-section {
+  margin-top: 2rem;
+}
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.comment-form input,
+.comment-form textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.comment-form textarea { min-height: 84px; resize: vertical; }
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.comment-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+.comment-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+.comment-del {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 0.82rem;
 }
 
 .copy-btn {

@@ -247,10 +247,166 @@
     render();
   };
 
+  function highlightTextNode(node) {
+    const text = node.nodeValue;
+    if (!text || !text.trim()) return;
+    const tokenRe = /(#.*$)|([rfbRFB]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))|\b(from|import|as|def|class|return|if|elif|else|for|in|while|with|try|except|and|or|not|is|None|True|False|lambda|pass|break|continue|del)\b|\b(print|len|range|enumerate|zip|int|float|str|list|dict|set|tuple|super|max|min|sum|sorted|abs|np|plt|cv2|torch|nn|optim|transforms|filters|util|color|exposure|data|mp|measure|transform|draw|os)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_]\w*)(?=\s*\()|(%%?\w+|@\w+)/gm;
+
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    let match;
+    while ((match = tokenRe.exec(text)) !== null) {
+      if (match.index > lastIdx) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+      }
+      const span = document.createElement("span");
+      if (match[1]) span.className = "tok-cmt";
+      else if (match[2]) span.className = "tok-str";
+      else if (match[3]) span.className = "tok-kw";
+      else if (match[4]) span.className = "tok-lib";
+      else if (match[5]) span.className = "tok-num";
+      else if (match[6]) span.className = "tok-fn";
+      else if (match[7]) span.className = "tok-dec";
+      span.textContent = match[0];
+      frag.appendChild(span);
+      lastIdx = tokenRe.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+    node.parentNode.replaceChild(frag, node);
+  }
+
+  function initSyntaxHighlight() {
+    document.querySelectorAll(".code-block pre code").forEach((codeEl) => {
+      const textNodes = [];
+      const walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = walker.nextNode())) {
+        textNodes.push(n);
+      }
+      textNodes.forEach(highlightTextNode);
+    });
+  }
+
+  function initSiteComments() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    const COMMENTS_KEY = "cv_site_comments_v1";
+    const pageId = location.pathname.split("/").pop() || "index.html";
+    const pageTitle = document.title.split("—")[0].trim();
+
+    function loadComments() {
+      try { return JSON.parse(localStorage.getItem(COMMENTS_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveComments(arr) {
+      localStorage.setItem(COMMENTS_KEY, JSON.stringify(arr));
+    }
+
+    const sec = document.createElement("section");
+    sec.id = "site-comments";
+    sec.className = "card comments-section";
+    sec.innerHTML = `
+      <h2>💬 التعليقات والملاحظات (على مستوى الموقع)</h2>
+      <p style="color:var(--text-muted); font-size:0.92rem;">أضف تعليقك أو ملاحظتك الدراسية أو سؤالك هنا؛ تُحفظ التعليقات تلقائياً ويمكنك استعراضها عبر جميع صفحات الموقع أو تصديرها.</p>
+      <form class="comment-form">
+        <input type="text" id="cmt-author" placeholder="الاسم (اختياري، مثلاً: طالب)" />
+        <textarea id="cmt-text" placeholder="اكتب تعليقك أو ملاحظتك حول هذه الجلسة..." required></textarea>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <button type="submit" class="btn btn-primary">إضافة تعليق</button>
+          <button type="button" id="cmt-scope-btn" class="btn">عرض: تعليقات هذه الصفحة</button>
+          <button type="button" id="cmt-export-btn" class="btn">⬇ تصدير الملاحظات (TXT)</button>
+        </div>
+      </form>
+      <div class="comment-list" id="cmt-list"></div>
+    `;
+    main.appendChild(sec);
+
+    let showAll = false;
+    const listEl = sec.querySelector("#cmt-list");
+    const scopeBtn = sec.querySelector("#cmt-scope-btn");
+
+    function render() {
+      const all = loadComments();
+      const items = showAll ? all : all.filter((c) => c.pageId === pageId);
+      if (!items.length) {
+        listEl.innerHTML = `<p style="color:var(--text-muted);">لا توجد تعليقات بعد ${showAll ? "في الموقع" : "في هذه الصفحة"}.</p>`;
+        return;
+      }
+      listEl.innerHTML = "";
+      items.slice().reverse().forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "comment-item";
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+        const info = document.createElement("span");
+        info.textContent = `${c.author || "طالب"} • ${c.pageTitle} • ${c.date}`;
+        const del = document.createElement("button");
+        del.className = "comment-del";
+        del.type = "button";
+        del.textContent = "حذف";
+        del.addEventListener("click", () => {
+          saveComments(loadComments().filter((x) => x.id !== c.id));
+          render();
+        });
+        meta.appendChild(info);
+        meta.appendChild(del);
+
+        const body = document.createElement("div");
+        body.style.whiteSpace = "pre-wrap";
+        body.textContent = c.text;
+
+        div.appendChild(meta);
+        div.appendChild(body);
+        listEl.appendChild(div);
+      });
+    }
+
+    sec.querySelector(".comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const author = sec.querySelector("#cmt-author").value.trim();
+      const text = sec.querySelector("#cmt-text").value.trim();
+      if (!text) return;
+      const all = loadComments();
+      all.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        pageId,
+        pageTitle,
+        author: author || "طالب",
+        text,
+        date: new Date().toLocaleString("ar-SY")
+      });
+      saveComments(all);
+      sec.querySelector("#cmt-text").value = "";
+      render();
+    });
+
+    scopeBtn.addEventListener("click", () => {
+      showAll = !showAll;
+      scopeBtn.textContent = showAll ? "عرض: كل تعليقات الموقع" : "عرض: تعليقات هذه الصفحة";
+      render();
+    });
+
+    sec.querySelector("#cmt-export-btn").addEventListener("click", () => {
+      const all = loadComments();
+      const txt = all.map((c) => `[${c.date}] (${c.pageTitle}) ${c.author}:\n${c.text}\n---`).join("\n\n");
+      const blob = new Blob([txt || "لا توجد تعليقات."], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "study_guide_comments.txt";
+      a.click();
+    });
+
+    render();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
+    initSyntaxHighlight();
     initCopyButtons();
     renderProgressUI();
+    initSiteComments();
 
     const toggleBtn = document.getElementById("session-complete-btn");
     if (toggleBtn) {
