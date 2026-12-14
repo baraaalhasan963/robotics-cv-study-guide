@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الدراسة — الروبوتية والرؤية الحاسوبية</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <span>🤖 الروبوتية والرؤية الحاسوبية</span>
+      <span class="badge">الدليل الشامل للامتحان</span>
+    </a>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="btn" type="button">☀️ الوضع الفاتح</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>بوابة الدراسة الشاملة — Robotics &amp; Computer Vision</h1>
+      <p>من الصفر إلى الجاهزية الكاملة للامتحان (أتمتة + كتابة كود Python). كل جلسة تضم شرحاً مفاهيمياً، تشريحاً للكود سطراً بسطر، محاكيات تفاعلية، تمارين إكمال فراغات، بنك أتمتة، وبطاقات مراجعة.</p>
+      <div style="margin-top: 1.25rem; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+        <a class="btn btn-primary" href="exam-prep.html">🎯 صفحة المراجعة السريعة والامتحان التجريبي الشامل</a>
+      </div>
+      <div style="margin-top: 1.25rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:0.35rem;">
+          <span>تقدّمك العام في المنهج (5 جلسات مطلوبة)</span>
+          <span id="overall-progress-text">0 / 5 جلسات مكتملة (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div id="overall-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📚 الجلسات العملية (Sessions 1 – 6)</h2>
+      <div class="grid-3">
+        <article class="card" style="margin-bottom:0; border-color: var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 1</strong>
+            <span data-session-badge="s1" style="font-size:0.82rem;">⏳ قيد الدراسة</span>
+          </div>
+          <h3 style="margin-top:0;">أساسيات الصور: Scikit-Image و OpenCV والـ Histograms</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">تمثيل الصور كمصفوفات NumPy، أنواع البيانات (uint8 vs float64 vs float32)، أنظمة الألوان RGB / HSV / LAB، فلترة Gaussian، ورسم وتعديل الـ Histogram.</p>
+          <a class="btn btn-primary" href="session1.html">ابدأ الجلسة 1 ◀</a>
+        </article>
+
+        <article class="card" style="margin-bottom:0; border-color: var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 2</strong>
+            <span data-session-badge="s2" style="font-size:0.82rem;">⏳ قيد الدراسة</span>
+          </div>
+          <h3 style="margin-top:0;">الضجيج، كشف الحواف، الـ Thresholding و Morphology</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">إضافة وإزالة الضجيج (Gaussian &amp; Median)، كواشف الحواف، خوارزميات العتبة، BLOB Detection، وعمليات Morphology.</p>
+          <a class="btn btn-primary" href="session2.html">ابدأ الجلسة 2 ◀</a>
+        </article>
+
+        <article class="card" style="margin-bottom:0; border-color: var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 3</strong>
+            <span data-session-badge="s3" style="font-size:0.82rem;">⏳ قيد الدراسة</span>
+          </div>
+          <h3 style="margin-top:0;">تقسيم الصور (Segmentation) و Visual Saliency</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Active Contours، Watershed، Graphcut، SLIC Superpixels، والـ Visual Saliency.</p>
+          <a class="btn btn-primary" href="session3.html">ابدأ الجلسة 3 ◀</a>
+        </article>
+
+        <article class="card" style="margin-bottom:0; border-color: var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 4</strong>
+            <span data-session-badge="s4" style="font-size:0.82rem;">⏳ قيد الدراسة</span>
+          </div>
+          <h3 style="margin-top:0;">واصفات الشكل والنسيج (Shape &amp; Texture)</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Fourier Descriptors للشكل، مرشحات Gabor للنسيج والاتجاه، ومصفوفة GLCM (دون قسم Superpixels).</p>
+          <a class="btn btn-primary" href="session4.html">ابدأ الجلسة 4 ◀</a>
+        </article>
+
+        <article class="card" style="margin-bottom:0; opacity:0.55;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 5</strong>
+            <span style="font-size:0.82rem; color:var(--danger);">🚫 محذوفة</span>
+          </div>
+          <h3 style="margin-top:0;">الميزات المحلية والبحث بالصور (SIFT &amp; ORB)</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">هذه الجلسة محذوفة بالكامل وغير مطلوبة في الامتحان.</p>
+          <span class="btn" style="cursor:not-allowed;">غير داخلة بالامتحان</span>
+        </article>
+
+        <article class="card" style="margin-bottom:0; border-color: var(--primary);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>الجلسة 6</strong>
+            <span data-session-badge="s6" style="font-size:0.82rem;">⏳ قيد الدراسة</span>
+          </div>
+          <h3 style="margin-top:0;">أساسيات PyTorch والتعلم العميق (CNNs)</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Transforms، Dataset &amp; DataLoader، معالجة Overfitting و Underfitting، حل <code>s6-student</code>، و F1-Score.</p>
+          <a class="btn btn-primary" href="session6.html">ابدأ الجلسة 6 ◀</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🗺️ خطة الدراسة المقترحة (3 – 7 أيام)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>المحتوى</th>
+              <th>التركيز الامتحاني</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>اليوم 1</strong></td>
+              <td>الجلسة 1 + الجلسة 2</td>
+              <td>أنواع البيانات (<code>uint8</code>/<code>float</code>)، RGB/HSV/LAB، BGR في OpenCV، الضجيج، الحواف، Morphology.</td>
+            </tr>
+            <tr>
+              <td><strong>اليوم 2</strong></td>
+              <td>الجلسة 3 + الجلسة 4 (بدون Superpixels)</td>
+              <td>مقارنات خوارزميات Segmentation (Active Contours, Watershed, GrabCut, SLIC) وواصفات Fourier/Gabor/GLCM.</td>
+            </tr>
+            <tr>
+              <td><strong>اليوم 3</strong></td>
+              <td>الجلسة 6 (الجلسة 5 محذوفة)</td>
+              <td>تمارين الكود في <code>s6-student</code>، Transforms، Overfitting/Underfitting/Dropout، و F1-Score.</td>
+            </tr>
+            <tr>
+              <td><strong>يوم المراجعة</strong></td>
+              <td><a href="exam-prep.html">صفحة المراجعة الشاملة + الامتحان التجريبي</a></td>
+              <td>حل أسئلة الأتمتة الشاملة ومراجعة الفخاخ البرمجية الشائعة.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

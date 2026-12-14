@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الجلسة 1: أساسيات الصور (Scikit-Image و OpenCV والـ Histograms)</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <span>🤖 الروبوتية والرؤية الحاسوبية</span>
+      <span class="badge">الجلسة 1</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn" href="index.html">🏠 الرئيسية</a>
+      <a class="btn" href="session2.html">الجلسة 2 ◀</a>
+      <button id="session-complete-btn" class="btn" data-session="s1" type="button">⬜ تحديد الجلسة كمكتملة</button>
+      <button id="theme-toggle" class="btn" type="button">☀️ الوضع الفاتح</button>
+    </div>
+  </header>
+
+  <div class="layout-with-sidebar">
+    <aside class="sidebar">
+      <h4>فهرس الجلسة 1</h4>
+      <nav>
+        <a href="#intro">1. كيف يرى الحاسوب الصورة؟</a>
+        <a href="#skimage-basics">2. مكتبة Scikit-Image والتعديل اللوني</a>
+        <a href="#color-spaces">3. الفضاءات اللونية: HSV و LAB</a>
+        <a href="#sim-colors">4. محاكي تفاعلي: الألوان و Clipping</a>
+        <a href="#opencv">5. OpenCV مقابل Scikit-Image</a>
+        <a href="#gaussian">6. مرشح Gaussian وتنعيم الصور</a>
+        <a href="#histogram">7. رسم وتعديل الـ Histogram</a>
+        <a href="#sim-hist">8. محاكي تفاعلي: Gaussian + Histogram</a>
+        <a href="#code-fill">9. تمارين إكمال الكود (عملي)</a>
+        <a href="#mcq">10. بنك أسئلة الأتمتة (MCQ)</a>
+        <a href="#flashcards">11. بطاقات المراجعة السريعة</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <h1>الجلسة 1: أساسيات معالجة الصور في Python</h1>
+        <p>مدخل شامل من الصفر لفهم تمثيل الصور كمصفوفات <code>NumPy</code>، أنواع البيانات، الفضاءات اللونية (<code>RGB</code>, <code>HSV</code>, <code>LAB</code>)، المقارنة الجوهرية بين <code>scikit-image</code> و <code>OpenCV</code>، مرشحات <code>Gaussian</code>، ورسم وتعديل الـ <code>Histogram</code>.</p>
+      </section>
+
+      <!-- 1. Intro -->
+      <section id="intro" class="card">
+        <h2>1. كيف يرى الحاسوب الصورة؟ (من الصفر)</h2>
+        <div class="callout intuition">
+          <span class="callout-title">💡 الفكرة الأساسية</span>
+          بالنسبة للحاسوب، الصورة الرقمية ليست إلا <strong>مصفوفة أرقام (Matrix)</strong> من نوع <code>NumPy array</code>. كل عنصر في هذه المصفوفة يمثل <strong>بكسل (Pixel)</strong>، وقيمته تحدد شدة الإضاءة أو اللون في تلك النقطة.
+        </div>
+
+        <p>تتحدد أبعاد مصفوفة الصورة <code>image.shape</code> حسب نوعها:</p>
+        <ul>
+          <li><strong>الصورة الرمادية (Grayscale):</strong> مصفوفة ثنائية الأبعاد <code>(Height, Width)</code> — كل بكسل يملك قيمة واحدة فقط.</li>
+          <li><strong>الصورة الملونة (RGB):</strong> مصفوفة ثلاثية الأبعاد <code>(Height, Width, 3)</code> — كل بكسل يملك 3 قيم: الأحمر <code>0</code>، الأخضر <code>1</code>، والأزرق <code>2</code>.</li>
+        </ul>
+
+        <h3>أهم نوعين للبيانات (Data Types) في الصور:</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>النوع <code>dtype</code></th>
+                <th>نطاق القيم</th>
+                <th>متى نستخدمه؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>uint8</code> (8-bit unsigned int)</td>
+                <td>من <code>0</code> إلى <code>255</code></td>
+                <td>التخزين القياسي للصور، ورسم الـ <code>Histogram</code>.</td>
+              </tr>
+              <tr>
+                <td><code>float64</code> / <code>float32</code></td>
+                <td>من <code>0.0</code> إلى <code>1.0</code></td>
+                <td>العمليات الحسابية والمرشحات (مثل الجمع والطرح والتنعيم) لتجنب أخطاء التقريب أو الطفح الحسابي (Overflow).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout trap">
+          <span class="callout-title">⚠️ فخ امتحاني: الحزم الأساسية المطلوبة في المقرر</span>
+          يعتمد المقرر على الحزم التالية: <code>numpy</code>، <code>matplotlib</code>، <code>scikit-image</code>، <code>opencv-python</code>، <code>opencv-contrib-python</code> (نحتاجه لاحقاً لخوارزميات مثل <code>SIFT</code>)، بالإضافة إلى <code>torch</code> و <code>torchvision</code> للشبكات العصبية في الجلسات الأخيرة.
+        </div>
+      </section>
+
+      <!-- 2. Scikit-Image -->
+      <section id="skimage-basics" class="card">
+        <h2>2. مكتبة Scikit-Image وتحميل الصور وتعديل القنوات</h2>
+        <p>نوفر عبر <code>skimage.data</code> صوراً جاهزة للتجربة، مثل صورة رائدة الفضاء <code>data.astronaut()</code>.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Imports &amp; Loading</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>from skimage import io, util, color, exposure, filters, data
+import numpy as np
+import matplotlib.pyplot as plt
+
+image = data.astronaut()
+print("The dimensions of the image are:", image.shape)  # (512, 512, 3)
+print("The data type of the image is:", image.dtype)    # uint8
+
+plt.axis("off")
+plt.imshow(image)</code></pre>
+        </div>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s1/s1_p2_1.png" alt="astronaut with axes" />
+            <figcaption>مخرج <code>plt.imshow(image)</code> مع المحاور الافتراضية.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p3_2.png" alt="astronaut without axes" />
+            <figcaption>مخرج <code>plt.axis("off")</code> لإزالة المحاور. ملاحظة: دالة <code>io.imshow</code> أصبحت مهملة (deprecated).</figcaption>
+          </figure>
+        </div>
+
+        <h3>تعديل السطوع والقنوات اللونية + فخّان مهمان</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Python — Brightness &amp; Channel Manipulation</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># 1. التحويل إلى float لتسهيل العمليات الحسابية [0, 1]
+image_flt = util.img_as_float(image)
+
+# 2. زيادة وإنقاص السطوع مع Clipping
+img_brighter = np.clip(image_flt + 0.5, 0, 1)
+img_darker   = np.clip(image_flt - 0.5, 0, 1)
+
+# 3. نسخ المصفوفة قبل تعديل قناة واحدة
+img_red = np.copy(image_flt)
+img_red[:, :, 0] = np.clip(img_red[:, :, 0] + 0.5, 0, 1)   # Red = index 0
+
+img_blue = np.copy(image_flt)
+img_blue[:, :, 2] = np.clip(img_blue[:, :, 2] - 0.5, 0, 1) # Blue = index 2</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s1/s1_p4_3.png" alt="Brightness and color channel outputs" />
+          <figcaption>مخرجات زيادة السطوع، خفض السطوع، زيادة الأحمر، وإنقاص الأزرق من الجلسة الأصلية.</figcaption>
+        </figure>
+
+        <div class="callout trap">
+          <span class="callout-title">⚠️ فخّان متكرران في أسئلة الأتمتة:</span>
+          <ol>
+            <li><strong>لماذا نستخدم <code>np.clip(..., 0, 1)</code>؟</strong> لأن جمع <code>0.5</code> على بكسل قيمته <code>0.9</code> يعطي <code>1.4</code> (خارج النطاق المسموح <code>[0, 1]</code>)، فتقوم <code>np.clip</code> بقص القيم الزائدة إلى <code>1</code> والسالبة إلى <code>0</code>.</li>
+            <li><strong>لماذا نستخدم <code>np.copy(image_flt)</code> بدل <code>img_red = image_flt</code>؟</strong> لأن الإسناد المباشر في Python ينسخ <strong>المرجع (Reference / Pointer)</strong> فقط لتوفير الذاكرة، وبالتالي أي تعديل على <code>img_red</code> سيغيّر <code>image_flt</code> الأصلية أيضاً!</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3. Color Spaces -->
+      <section id="color-spaces" class="card">
+        <h2>3. الفضاءات اللونية: HSV و LAB</h2>
+        <p>في الفضاء اللوني <code>RGB</code>، يرتبط اللون بالإضاءة معاً؛ أما في <code>HSV</code> و <code>LAB</code> فيتم فصل الإضاءة عن اللون، مما يسهل تعديل الإضاءة أو التشبع بدقة.</p>
+
+        <h3>أولاً: الفضاء اللوني HSV</h3>
+        <ul>
+          <li><code>[:, :, 0]</code> <strong>H (Hue):</strong> صبغة اللون الأساسية.</li>
+          <li><code>[:, :, 1]</code> <strong>S (Saturation):</strong> درجة إشباع اللون (من رمادي باهت إلى لون نقي).</li>
+          <li><code>[:, :, 2]</code> <strong>V (Value):</strong> شدة الإضاءة / السطوع.</li>
+        </ul>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — HSV Manipulation</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># زيادة السطوع في HSV
+image_hsv = color.rgb2hsv(image_flt)
+image_hsv[:, :, 2] = np.clip(image_hsv[:, :, 2] + 0.3, 0, 1)
+image_hsv_rgb = color.hsv2rgb(image_hsv) # مهم: Matplotlib تتوقع RGB للعرض
+
+# خفض الإشباع داخل مستطيل من (64,64) إلى (384,384)
+image_hsv = color.rgb2hsv(image_flt)
+image_hsv[64:384, 64:384, 1] = np.clip(image_hsv[64:384, 64:384, 1] - 0.9, 0, 1)
+image_hsv_rgb = color.hsv2rgb(image_hsv)</code></pre>
+        </div>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s1/s1_p5_4.png" alt="HSV brighter" />
+            <figcaption>زيادة قيمة <code>V</code> بمقدار <code>0.3</code> في فضاء <code>HSV</code>.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p6_5.png" alt="HSV saturation rectangle" />
+            <figcaption>خفض الإشباع <code>S</code> بمقدار <code>0.9</code> في المستطيل <code>[64:384, 64:384]</code> (يصبح قريباً من الرمادي).</figcaption>
+          </figure>
+        </div>
+
+        <h3>ثانياً: الفضاء اللوني LAB (وسؤال الجلسة المهم)</h3>
+        <ul>
+          <li><code>[:, :, 0]</code> <strong>L (Lightness):</strong> الإضاءة، ويجب الحذر أن نطاقها في <code>LAB</code> يصل بين <code>[-100, 100)</code> (القيم الموجبة هي المضيئة فعلياً، وفي الكود نستخدم <code>np.clip(..., -100, 100)</code>).</li>
+          <li><code>[:, :, 1]</code> <strong>A:</strong> المحور اللوني بين <strong>الأخضر (قيم سالبة)</strong> و<strong>الأحمر/الأرجواني (قيم موجبة)</strong>.</li>
+          <li><code>[:, :, 2]</code> <strong>B:</strong> المحور اللوني بين <strong>الأزرق (قيم سالبة)</strong> و<strong>الأصفر (قيم موجبة)</strong>.</li>
+        </ul>
+
+        <div class="callout intuition">
+          <span class="callout-title">❓ إجابة سؤال الجلسة: ماذا يحدث عند تغيير قيمتي A أو B في فضاء LAB؟</span>
+          <ul>
+            <li>زيادة القناة <code>A</code> (index <code>1</code>) بمقدار <code>+56</code> تدفع كامل الصورة نحو اللون <strong>الأحمر/الوردي</strong> (وإنقاصها يدفعها نحو الأخضر).</li>
+            <li>زيادة القناة <code>B</code> (index <code>2</code>) بمقدار <code>+56</code> تدفع كامل الصورة نحو اللون <strong>الأصفر</strong> (وإنقاصها يدفعها نحو الأزرق).</li>
+          </ul>
+        </div>
+
+        <div class="grid-3">
+          <figure class="figure">
+            <img src="assets/s1/s1_p7_6.png" alt="LAB L+56" />
+            <figcaption>تعديل <code>L + 56</code> (زيادة الإضاءة).</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p8_7.png" alt="LAB A+56" />
+            <figcaption>تعديل <code>A + 56</code> (ميل للأحمر/الأرجواني).</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p9_8.png" alt="LAB B+56" />
+            <figcaption>تعديل <code>B + 56</code> (ميل للأصفر).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Simulator 1 -->
+      <section id="sim-colors" class="card">
+        <h2>4. محاكي تفاعلي: مختبر الألوان والـ Clipping و HSV/LAB</h2>
+        <p>حرّك أشرطة التمرير لتجربة تأثير تعديل السطوع، القنوات اللونية، و <code>Saturation</code>، وجرّب إطفاء <code>np.clip</code> لترى تشوّه القيم (Overflow) بعينك:</p>
+        <div class="sim-box">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label><span>السطوع (Brightness)</span><span id="val-bright">0.00</span></label>
+              <input id="ctrl-bright" type="range" min="-0.8" max="0.8" step="0.05" value="0" />
+            </div>
+            <div class="control-group">
+              <label><span>تعديل الأحمر (Red)</span><span id="val-red">0.00</span></label>
+              <input id="ctrl-red" type="range" min="-0.8" max="0.8" step="0.05" value="0" />
+            </div>
+            <div class="control-group">
+              <label><span>تعديل الأزرق (Blue)</span><span id="val-blue">0.00</span></label>
+              <input id="ctrl-blue" type="range" min="-0.8" max="0.8" step="0.05" value="0" />
+            </div>
+            <div class="control-group">
+              <label><span>الإشباع (HSV Saturation)</span><span id="val-sat">1.00</span></label>
+              <input id="ctrl-sat" type="range" min="0" max="1.5" step="0.05" value="1" />
+            </div>
+          </div>
+          <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+            <label style="cursor:pointer; display:flex; align-items:center; gap:0.4rem;">
+              <input id="ctrl-clip" type="checkbox" checked />
+              <span>تفعيل <code>np.clip(..., 0, 1)</code></span>
+            </label>
+            <button id="reset-sim1" class="btn" type="button">إعادة ضبط</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <strong>الصورة الأصلية</strong>
+              <canvas id="canvas-orig" class="sim-canvas" width="320" height="220"></canvas>
+            </div>
+            <div>
+              <strong>بعد التعديل</strong>
+              <canvas id="canvas-proc" class="sim-canvas" width="320" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. OpenCV vs Scikit-Image -->
+      <section id="opencv" class="card">
+        <h2>5. OpenCV مقابل Scikit-Image (نقاط الامتحان الحرجة)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>وجه المقارنة</th>
+                <th><code>scikit-image</code></th>
+                <th><code>OpenCV (cv2)</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ترتيب القنوات عند القراءة</strong></td>
+                <td><code>RGB</code> (الأحمر أولاً <code>0</code>)</td>
+                <td><code>BGR</code> (الأزرق أولاً <code>0</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>بساطة الاستخدام والخيارات</strong></td>
+                <td>أبسط وذات معاملات افتراضية ذكية</td>
+                <td>أكثر تعقيداً لكنها تمنح تحكماً أكبر بالمعاملات</td>
+              </tr>
+              <tr>
+                <td><strong>خوارزميات محمية (مثل SIFT)</strong></td>
+                <td>غير متوفرة لأسباب قانونية</td>
+                <td>متوفرة عبر حزمة <code>opencv-contrib-python</code></td>
+              </tr>
+              <tr>
+                <td><strong>حساسية نوع البيانات في <code>cvtColor</code></strong></td>
+                <td>تقبل <code>float64</code> بشكل طبيعي</td>
+                <td><code>cv2.cvtColor</code> تقبل حتى <code>float32</code> (4-byte) وتفشل مع <code>float64</code> (8-byte)!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout danger">
+          <span class="callout-title">🚨 خطأ برمجي شهير في الجلسة 1:</span>
+          الكود <code>cv2.cvtColor(image_flt, cv2.COLOR_RGB2HSV)</code> <strong>يرمي خطأ (Error)</strong> لأن <code>util.img_as_float(image)</code> يحول الصورة إلى <code>float64</code>، بينما <code>cv2.cvtColor</code> يدعم حتى <code>float32</code> فقط!<br />
+          <strong>الحل الصحيح:</strong>
+          <pre class="ltr" style="margin:0.5rem 0 0; padding:0.5rem; background:#0f172a; color:#e2e8f0; border-radius:6px;">image_flt_cv_hsv = cv2.cvtColor(util.img_as_float32(image), cv2.COLOR_RGB2HSV)</pre>
+        </div>
+      </section>
+
+      <!-- 6. Gaussian -->
+      <section id="gaussian" class="card">
+        <h2>6. مرشح Gaussian وتنعيم الصور</h2>
+        <p>يُستخدم مرشح Gaussian لتنعيم الصورة (Blurring) وتقليل التفاصيل الحادة والضجيج، وتكمن الفروق بين المكتبتين في التحكم بحجم النواة (Kernel Size) والانحراف المعياري <code>sigma</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Gaussian Blur Comparison</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Scikit-Image: يحدد حجم النواة تلقائياً من قيمة sigma
+img_gauss_scikit = filters.gaussian(image_flt, 1.8)
+
+# OpenCV: يفرض تحديد حجم النواة (مثلاً (5,5))، وإذا مررنا (0,0) يحسبه تلقائياً مثل skimage
+img_gauss_opencv = cv2.GaussianBlur(image_flt, (5, 5), 1.8)
+
+# ميزة إضافية في OpenCV: نواة غير مربعة وانحراف معياري مختلف على X و Y
+img_gauss_opencv_xy = cv2.GaussianBlur(image_flt, (5, 7), sigmaX=1.8, sigmaY=2.8)</code></pre>
+        </div>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s1/s1_p11_9.png" alt="Gaussian comparison" />
+            <figcaption>مقارنة تنعيم Gaussian بين Scikit-Image و OpenCV.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p11_10.png" alt="Gaussian XY comparison" />
+            <figcaption>تأثير تخصيص <code>(5, 7)</code> مع <code>sigmaX=1.8</code> و <code>sigmaY=2.8</code> في OpenCV.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 7. Histogram -->
+      <section id="histogram" class="card">
+        <h2>7. رسم وتعديل الـ Histogram (+ حل تمرين الطالب)</h2>
+        <div class="callout intuition">
+          <span class="callout-title">💡 ما هو الـ Histogram؟</span>
+          هو رسم بياني يوضح <strong>عدد البكسلات</strong> عند كل مستوى شدة لونية (من <code>0</code> إلى <code>255</code>). يُفضّل حسابه دائماً على صور <code>uint8</code> (الأعداد الصحيحة)؛ لأن استخدام <code>float</code> يتطلب تحديد عدد الـ Bins يدوياً.
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Histogram in Scikit-Image vs OpenCV</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># 1) Scikit-Image: تقبل مصفوفة 2D (قناة واحدة في كل مرة) وتعيد (hist, bin_centers)
+hist_scikit = np.zeros([3, 256])
+for i in range(3):
+    hist, _ = exposure.histogram(image[:, :, i])
+    hist_scikit[i] = hist
+
+# 2) OpenCV: لا تفترض شيئاً وتطلب 5 معاملات صريحة
+# cv2.calcHist([images], [channels], mask, [histSize/bins], [range])
+hist_cv = np.zeros([3, 256])
+for i in range(3):
+    hist = cv2.calcHist([image], [i], None, [256], [0, 256])
+    hist_cv[i] = hist.ravel() # تحويل الشكل من (256, 1) إلى (256,)</code></pre>
+        </div>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s1/s1_p12_11.png" alt="Scikit histogram" />
+            <figcaption>مخطط الـ Histogram لقنوات RGB باستخدام <code>exposure.histogram</code>.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s1/s1_p13_12.png" alt="OpenCV histogram" />
+            <figcaption>مخطط الـ Histogram لقنوات RGB باستخدام <code>cv2.calcHist</code>.</figcaption>
+          </figure>
+        </div>
+
+        <h3>حل تمرين الطالب (Student Work): تعديل الـ Histogram (تحسين التباين)</h3>
+        <p>طُلب في نهاية الجلسة البحث عن كيفية تطبيق <strong>Histogram Modification</strong> (تعديل التباين). أهم طريقتين للامتحان:</p>
+        <div class="code-block">
+          <div class="code-header"><span>Python — Histogram Equalization &amp; CLAHE</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># الطريقة 1: Histogram Equalization العام (Global)
+# في Scikit-Image (يعمل على الرمادي أو الملون مع الحذر، والأفضل على قناة L أو V):
+img_eq_sk = exposure.equalize_hist(image)
+
+# في OpenCV (يتطلب صورة رمادية uint8 ذات قناة واحدة):
+gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+img_eq_cv = cv2.equalizeHist(gray)
+
+# الطريقة 2: CLAHE (التعديل التكيفي المحلي — يحافظ على التفاصيل دون حرق الإضاءة)
+img_clahe_sk = exposure.equalize_adapthist(image, clip_limit=0.03)
+
+clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+img_clahe_cv = clahe.apply(gray)</code></pre>
+        </div>
+      </section>
+
+      <!-- 8. Interactive Simulator 2 -->
+      <section id="sim-hist" class="card">
+        <h2>8. محاكي تفاعلي: تأثير التنعيم (Blur) وشدة الـ Histogram</h2>
+        <p>جرّب تغيير درجة التنعيم والتباين وشاهد كيف يتغير شكل الـ RGB Histogram مباشرة:</p>
+        <div class="sim-box">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label><span>درجة التباين (Contrast)</span><span id="val-contrast">1.0</span></label>
+              <input id="ctrl-contrast" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+            </div>
+            <div class="control-group">
+              <label><span>نصف قطر التنعيم (Blur px)</span><span id="val-blur">0</span></label>
+              <input id="ctrl-blur" type="range" min="0" max="6" step="1" value="0" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <strong>المعاينة</strong>
+              <canvas id="canvas-blur" class="sim-canvas" width="320" height="220"></canvas>
+            </div>
+            <div>
+              <strong>RGB Histogram اللحظي</strong>
+              <canvas id="canvas-hist" class="sim-canvas" width="320" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Code Fill-in-the-blanks -->
+      <section id="code-fill" class="card">
+        <h2>9. تمارين إكمال فراغات الكود (تحضير للامتحان العملي)</h2>
+        <p>أكمل الفراغات البرمجية التالية ثم اضغط <strong>تحقق من الحل</strong> أو <strong>إظهار الحل والشرح</strong>:</p>
+
+        <!-- Exercise 1 -->
+        <div id="fill-ex1" class="sim-box">
+          <h3>التمرين 1: تحويل الصورة وتعديل القناة الحمراء بأمان</h3>
+          <div class="code-block">
+            <div class="code-header"><span>Python — Fill in the blanks</span></div>
+            <pre><code>image = data.astronaut()
+# تحويل الصورة إلى float [0, 1]
+image_flt = util.<input class="blank-input" data-answer="img_as_float" placeholder="???" />(image)
+# نسخ المصفوفة لتجنب التعديل على الأصل بالمرجع
+img_red = np.<input class="blank-input" data-answer="copy" placeholder="???" />(image_flt)
+# زيادة القناة الحمراء وقص القيم بين 0 و 1
+img_red[:, :, <input class="blank-input" data-answer="0" placeholder="?" />] = np.<input class="blank-input" data-answer="clip" placeholder="???" />(img_red[:, :, 0] + 0.5, 0, 1)</code></pre>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
+            <button class="btn reveal-fill-btn" type="button">إظهار الحل والشرح</button>
+            <button class="btn reset-fill-btn" type="button">إعادة</button>
+          </div>
+          <p class="fill-status" style="font-weight:700; margin-top:0.5rem;"></p>
+          <div class="solution-box">
+            <strong>شرح الحل:</strong>
+            <ul>
+              <li><code>img_as_float</code>: تحول من <code>uint8</code> إلى <code>float64</code> في المجال <code>[0, 1]</code>.</li>
+              <li><code>copy</code>: تنشئ نسخة مستقلة في الذاكرة بدلاً من نسخ المرجع.</li>
+              <li><code>0</code>: القناة الأولى في صور <code>RGB</code> هي القناة الحمراء (Red).</li>
+              <li><code>clip</code>: تقص أي قيمة تتجاوز <code>1</code> أو تقل عن <code>0</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div id="fill-ex2" class="sim-box">
+          <h3>التمرين 2: إصلاح خطأ <code>cv2.cvtColor</code> وحساب Histogram بـ OpenCV</h3>
+          <div class="code-block">
+            <div class="code-header"><span>Python — Fill in the blanks</span></div>
+            <pre><code># تحويل الصورة إلى float32 لأن cvtColor لا تدعم float64
+img_f32 = util.<input class="blank-input" data-answer="img_as_float32" placeholder="???" />(image)
+img_hsv = cv2.<input class="blank-input" data-answer="cvtColor" placeholder="???" />(img_f32, cv2.COLOR_RGB2HSV)
+
+# حساب Histogram للقناة i باستخدام OpenCV
+hist = cv2.<input class="blank-input" data-answer="calcHist" placeholder="???" />([image], [i], <input class="blank-input" data-answer="None" placeholder="???" />, [256], [0, 256])</code></pre>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
+            <button class="btn reveal-fill-btn" type="button">إظهار الحل والشرح</button>
+            <button class="btn reset-fill-btn" type="button">إعادة</button>
+          </div>
+          <p class="fill-status" style="font-weight:700; margin-top:0.5rem;"></p>
+          <div class="solution-box">
+            <strong>شرح الحل:</strong>
+            <ul>
+              <li><code>img_as_float32</code>: تحول الصورة إلى 32-bit float المتوافق مع <code>cv2.cvtColor</code>.</li>
+              <li><code>cvtColor</code>: الدالة المسؤولة عن التحويل بين الفضاءات اللونية في OpenCV.</li>
+              <li><code>calcHist</code>: دالة حساب الـ Histogram في OpenCV، والمعامل الثالث <code>None</code> يعني عدم استخدام قناع (Mask).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. MCQ -->
+      <section id="mcq" class="card">
+        <h2>10. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <div id="s1-mcq"></div>
+      </section>
+
+      <!-- 11. Flashcards -->
+      <section id="flashcards" class="card">
+        <h2>11. بطاقات المراجعة السريعة (Flashcards)</h2>
+        <div id="s1-flashcards"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    // --- Simulator 1: Color & Clipping ---
+    (function () {
+      const cOrig = document.getElementById("canvas-orig");
+      const cProc = document.getElementById("canvas-proc");
+      if (!cOrig || !cProc) return;
+      const ctxO = cOrig.getContext("2d");
+      const ctxP = cProc.getContext("2d");
+
+      function drawSample(ctx, w, h) {
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, "#1e3a8a");
+        grad.addColorStop(0.5, "#10b981");
+        grad.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(95, 110, 52, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(180, 55, 95, 110);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText("CV Lab", 125, 32);
+      }
+
+      drawSample(ctxO, cOrig.width, cOrig.height);
+      const baseData = ctxO.getImageData(0, 0, cOrig.width, cOrig.height);
+
+      const ctrlB = document.getElementById("ctrl-bright");
+      const ctrlR = document.getElementById("ctrl-red");
+      const ctrlBl = document.getElementById("ctrl-blue");
+      const ctrlS = document.getElementById("ctrl-sat");
+      const ctrlClip = document.getElementById("ctrl-clip");
+
+      function update() {
+        const b = parseFloat(ctrlB.value);
+        const rAdd = parseFloat(ctrlR.value);
+        const bAdd = parseFloat(ctrlBl.value);
+        const sat = parseFloat(ctrlS.value);
+        const doClip = ctrlClip.checked;
+
+        document.getElementById("val-bright").textContent = b.toFixed(2);
+        document.getElementById("val-red").textContent = rAdd.toFixed(2);
+        document.getElementById("val-blue").textContent = bAdd.toFixed(2);
+        document.getElementById("val-sat").textContent = sat.toFixed(2);
+
+        const out = ctxP.createImageData(baseData.width, baseData.height);
+        const s = baseData.data;
+        const d = out.data;
+
+        for (let i = 0; i < s.length; i += 4) {
+          let r = s[i] / 255 + b + rAdd;
+          let g = s[i + 1] / 255 + b;
+          let bl = s[i + 2] / 255 + b + bAdd;
+
+          const avg = (r + g + bl) / 3;
+          r = avg + (r - avg) * sat;
+          g = avg + (g - avg) * sat;
+          bl = avg + (bl - avg) * sat;
+
+          if (doClip) {
+            r = Math.max(0, Math.min(1, r));
+            g = Math.max(0, Math.min(1, g));
+            bl = Math.max(0, Math.min(1, bl));
+            d[i] = Math.round(r * 255);
+            d[i + 1] = Math.round(g * 255);
+            d[i + 2] = Math.round(bl * 255);
+          } else {
+            // Simulate uint8 wrap-around overflow when clipping is omitted
+            d[i] = Math.round(r * 255) & 255;
+            d[i + 1] = Math.round(g * 255) & 255;
+            d[i + 2] = Math.round(bl * 255) & 255;
+          }
+          d[i + 3] = 255;
+        }
+        ctxP.putImageData(out, 0, 0);
+      }
+
+      [ctrlB, ctrlR, ctrlBl, ctrlS, ctrlClip].forEach((el) => el.addEventListener("input", update));
+      document.getElementById("reset-sim1").addEventListener("click", () => {
+        ctrlB.value = 0; ctrlR.value = 0; ctrlBl.value = 0; ctrlS.value = 1; ctrlClip.checked = true;
+        update();
+      });
+      update();
+    })();
+
+    // --- Simulator 2: Blur + Live RGB Histogram ---
+    (function () {
+      const cBlur = document.getElementById("canvas-blur");
+      const cHist = document.getElementById("canvas-hist");
+      if (!cBlur || !cHist) return;
+      const ctxB = cBlur.getContext("2d");
+      const ctxH = cHist.getContext("2d");
+
+      const ctrlC = document.getElementById("ctrl-contrast");
+      const ctrlBl = document.getElementById("ctrl-blur");
+
+      function render() {
+        const contrast = parseFloat(ctrlC.value);
+        const blur = parseInt(ctrlBl.value, 10);
+        document.getElementById("val-contrast").textContent = contrast.toFixed(1);
+        document.getElementById("val-blur").textContent = blur;
+
+        ctxB.save();
+        ctxB.filter = `contrast(${contrast}) blur(${blur}px)`;
+        const g = ctxB.createLinearGradient(0, 0, cBlur.width, cBlur.height);
+        g.addColorStop(0, "#0f172a");
+        g.addColorStop(0.5, "#2563eb");
+        g.addColorStop(1, "#f97316");
+        ctxB.fillStyle = g;
+        ctxB.fillRect(0, 0, cBlur.width, cBlur.height);
+        ctxB.fillStyle = "#22c55e";
+        ctxB.beginPath();
+        ctxB.arc(160, 110, 55, 0, Math.PI * 2);
+        ctxB.fill();
+        ctxB.restore();
+
+        const img = ctxB.getImageData(0, 0, cBlur.width, cBlur.height).data;
+        const binsR = new Array(64).fill(0);
+        const binsG = new Array(64).fill(0);
+        const binsB = new Array(64).fill(0);
+        for (let i = 0; i < img.length; i += 4) {
+          binsR[img[i] >> 2]++;
+          binsG[img[i + 1] >> 2]++;
+          binsB[img[i + 2] >> 2]++;
+        }
+        const maxV = Math.max(1, ...binsR, ...binsG, ...binsB);
+        ctxH.fillStyle = "#020617";
+        ctxH.fillRect(0, 0, cHist.width, cHist.height);
+
+        const drawCurve = (bins, color) => {
+          ctxH.strokeStyle = color;
+          ctxH.lineWidth = 2;
+          ctxH.beginPath();
+          bins.forEach((v, idx) => {
+            const x = (idx / 63) * cHist.width;
+            const y = cHist.height - (v / maxV) * (cHist.height - 16) - 6;
+            if (idx === 0) ctxH.moveTo(x, y);
+            else ctxH.lineTo(x, y);
+          });
+          ctxH.stroke();
+        };
+        drawCurve(binsR, "#ef4444");
+        drawCurve(binsG, "#22c55e");
+        drawCurve(binsB, "#3b82f6");
+      }
+
+      ctrlC.addEventListener("input", render);
+      ctrlBl.addEventListener("input", render);
+      render();
+    })();
+
+    // --- Code Fill Exercises ---
+    initCodeFill("fill-ex1");
+    initCodeFill("fill-ex2");
+
+    // --- MCQ Quiz ---
+    initMCQ("s1-mcq", [
+      {
+        q: "عند تحميل صورة ملونة عبر <code>data.astronaut()</code> ما هي الأبعاد <code>shape</code> ونوع البيانات <code>dtype</code>؟",
+        options: [
+          "<code>(512, 512)</code> من النوع <code>float64</code>",
+          "<code>(512, 512, 3)</code> من النوع <code>uint8</code>",
+          "<code>(3, 512, 512)</code> من النوع <code>uint8</code>",
+          "<code>(512, 512, 3)</code> من النوع <code>float32</code>"
+        ],
+        answer: 1,
+        explain: "الصورة الملونة القياسية في <code>skimage</code> تأتي بشكل <code>(Height, Width, Channels)</code> أي <code>(512, 512, 3)</code> ونوعها الافتراضي <code>uint8</code>."
+      },
+      {
+        q: "لماذا نستخدم <code>np.copy(image_flt)</code> قبل تعديل قناة لونية واحدة في NumPy؟",
+        options: [
+          "لتحويل الصورة من RGB إلى HSV تلقائياً",
+          "لأن الإسناد المباشر ينسخ المرجع (Reference) فقط وبالتالي أي تعديل يغيّر المصفوفة الأصلية",
+          "لأن <code>np.clip</code> لا تعمل بدون <code>np.copy</code>",
+          "لتقليل حجم الذاكرة المستهلكة إلى النصف"
+        ],
+        answer: 1,
+        explain: "في Python/NumPy، الإسناد المباشر مثل <code>a = b</code> ينسخ المؤشر لنفس البيانات في الذاكرة لتقليل استهلاك الذاكرة."
+      },
+      {
+        q: "لماذا يسبب الكود <code>cv2.cvtColor(util.img_as_float(image), cv2.COLOR_RGB2HSV)</code> خطأ برمجياً؟",
+        options: [
+          "لأن <code>OpenCV</code> لا تدعم الفضاء اللوني <code>HSV</code>",
+          "لأن <code>util.img_as_float</code> تُنتج <code>float64</code> بينما <code>cv2.cvtColor</code> تدعم حتى <code>float32</code> فقط",
+          "لأن دالة <code>cvtColor</code> تقبل صوراً رمادية فقط",
+          "لأن ترتيب المعاملات في <code>cvtColor</code> معكوس"
+        ],
+        answer: 1,
+        explain: "دالة <code>util.img_as_float</code> تحول إلى 64-bit float، بينما <code>cv2.cvtColor</code> تدعم حتى 32-bit float فقط، لذا نستخدم <code>util.img_as_float32</code>."
+      },
+      {
+        q: "ما هو ترتيب القنوات اللونية الافتراضي عند قراءة صورة ملونة باستخدام <code>cv2.imread</code> في OpenCV؟",
+        options: ["RGB", "BGR", "HSV", "RGBA"],
+        answer: 1,
+        explain: "تقرأ OpenCV الصور بترتيب <code>BGR</code> افتراضياً (القناة 0 هي الأزرق)، بعكس <code>scikit-image</code> التي تقرأ <code>RGB</code>."
+      },
+      {
+        q: "لماذا يتم تحويل الصورة المعدلة في فضاء <code>HSV</code> مرة أخرى إلى <code>RGB</code> عبر <code>color.hsv2rgb</code> قبل عرضها بـ <code>plt.imshow</code>؟",
+        options: [
+          "لأن <code>plt.imshow</code> تتوقع صوراً بنظام <code>RGB</code> أو <code>RGBA</code> فقط",
+          "لأن <code>HSV</code> لا يدعم الأرقام العشرية",
+          "لإزالة المحاور من الرسم البياني",
+          "لتقليل دقة الصورة قبل العرض"
+        ],
+        answer: 0,
+        explain: "مكتبة <code>Matplotlib</code> تفسّر المصفوفات ثلاثية القنوات على أنها <code>RGB</code> أو <code>RGBA</code>."
+      },
+      {
+        q: "في فضاء <code>LAB</code> اللوني، ماذا يحدث عند زيادة قيمة القناة الثانية <code>image_lab[:, :, 1]</code> (المسماة A) بمقدار <code>+56</code>؟",
+        options: [
+          "تصبح الصورة أكثر سطوعاً فقط",
+          "تميل الصورة نحو اللون الأزرق",
+          "تميل الصورة نحو اللون الأحمر/الأرجواني",
+          "تتحول الصورة إلى رمادية بالكامل"
+        ],
+        answer: 2,
+        explain: "في <code>LAB</code>: القناة <code>L</code> للإضاءة، والقناة <code>A</code> بين الأخضر والأحمر (الزيادة تدفع نحو الأحمر)، والقناة <code>B</code> بين الأزرق والأصفر."
+      },
+      {
+        q: "في دالة <code>cv2.GaussianBlur(img, (0, 0), 1.8)</code> ماذا يعني تمرير حجم النواة <code>(0, 0)</code>؟",
+        options: [
+          "تعطيل المرشح وإرجاع الصورة الأصلية",
+          "حساب حجم النواة تلقائياً بناءً على قيمة <code>sigma</code> مثل <code>scikit-image</code>",
+          "تطبيق فلتر Median بدلاً من Gaussian",
+          "يرمي خطأ القسمة على صفر"
+        ],
+        answer: 1,
+        explain: "عند تمرير <code>(0, 0)</code> في OpenCV، يتم حساب حجم النواة تلقائياً انطلاقاً من الانحراف المعياري <code>sigma</code>."
+      },
+      {
+        q: "ما هو السبب المذكور في الجلسة لعدم توفر خوارزمية <code>SIFT</code> في <code>scikit-image</code> وتوفرها في <code>opencv-contrib-python</code>؟",
+        options: [
+          "ضعف أداء Python في حسابها",
+          "أسباب قانونية (براءات الاختراع)",
+          "عدم توافقها مع مصفوفات NumPy",
+          "لأنها تعمل على الصور الرمادية فقط"
+        ],
+        answer: 1,
+        explain: "لأسباب قانونية وبراءات اختراع سابقاً، لم تُضمّن <code>SIFT</code> في <code>scikit-image</code> وتوفرت في <code>opencv-contrib</code>."
+      },
+      {
+        q: "عند حساب الـ Histogram في <code>scikit-image</code> عبر <code>exposure.histogram(image[:, :, i])</code>، ما هي القيم المعادة؟",
+        options: [
+          "مصفوفة <code>(256, 3)</code> لجميع القنوات دفعة واحدة",
+          "مجموعة (Tuple) من عنصرين: <code>(hist, bin_centers)</code>",
+          "قيمة رقمية واحدة تمثل المتوسط",
+          "صورة جديدة معدلة التباين"
+        ],
+        answer: 1,
+        explain: "تعيد <code>exposure.histogram</code> زوجاً <code>(counts, bin_centers)</code>، وتقبل مصفوفة ثنائية الأبعاد (قناة واحدة في كل مرة)."
+      },
+      {
+        q: "أيٌّ مما يلي يُعد المعامل الثالث في دالة <code>cv2.calcHist([image], [i], None, [256], [0, 256])</code>؟",
+        options: [
+          "عدد الـ Bins",
+          "نطاق القيم اللونية",
+          "القناع (Mask) لتحديد منطقة الحساب",
+          "رقم القناة اللونية"
+        ],
+        answer: 2,
+        explain: "المعاملات الخمسة بالترتيب: قائمة الصور، رقم القناة، القناع <code>mask</code>، عدد الـ Bins، ونطاق القيم."
+      }
+    ]);
+
+    // --- Flashcards ---
+    initFlashcards("s1-flashcards", [
+      { tag: "دالة", front: "<code>util.img_as_float(img)</code>", back: "تحويل الصورة إلى <code>float64</code> في النطاق <code>[0.0, 1.0]</code>." },
+      { tag: "دالة", front: "<code>util.img_as_float32(img)</code>", back: "تحويل الصورة إلى <code>float32</code> (مطلوبة لدالة <code>cv2.cvtColor</code>)." },
+      { tag: "فخ", front: "<code>RGB</code> vs <code>BGR</code>", back: "<code>skimage</code> تقرأ <code>RGB</code> بينما <code>cv2.imread</code> تقرأ <code>BGR</code>." },
+      { tag: "دالة", front: "<code>np.clip(arr, min, max)</code>", back: "قص القيم الخارجة عن النطاق المسموح لمنع التشوّه اللوني." },
+      { tag: "فضاء لوني", front: "قنوات <code>HSV</code>", back: "<code>H</code>: الصبغة، <code>S</code>: الإشباع، <code>V</code>: الإضاءة/السطوع." },
+      { tag: "فضاء لوني", front: "قنوات <code>LAB</code>", back: "<code>L</code>: الإضاءة <code>[-100, 100)</code>، <code>A</code>: أخضر-أحمر، <code>B</code>: أزرق-أصفر." },
+      { tag: "مرشح", front: "<code>cv2.GaussianBlur(img, (5,7), sigmaX=1.8, sigmaY=2.8)</code>", back: "تطبيق Gaussian بنواة غير مربعة وانحراف معياري مستقل لكل محور." },
+      { tag: "مخطط", front: "لماذا يُرسم الـ Histogram على <code>uint8</code>؟", back: "لأن القيم صحيحة ومحددة <code>[0, 255]</code> ولا تتطلب تحديد Bins يدوياً." }
+    ]);
+  </script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الجلسة 2: الضجيج، كشف الحواف، Thresholding، BLOB و Morphology</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <span>🤖 الروبوتية والرؤية الحاسوبية</span>
+      <span class="badge">الجلسة 2</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn" href="session1.html">▶ الجلسة 1</a>
+      <a class="btn" href="index.html">🏠 الرئيسية</a>
+      <a class="btn" href="session3.html">الجلسة 3 ◀</a>
+      <button id="session-complete-btn" class="btn" data-session="s2" type="button">⬜ تحديد الجلسة كمكتملة</button>
+      <button id="theme-toggle" class="btn" type="button">☀️ الوضع الفاتح</button>
+    </div>
+  </header>
+
+  <div class="layout-with-sidebar">
+    <aside class="sidebar">
+      <h4>فهرس الجلسة 2</h4>
+      <nav>
+        <a href="#noise">1. إضافة الضجيج (Gaussian &amp; S&amp;P)</a>
+        <a href="#edges-noisy">2. كشف الحواف مع الضجيج</a>
+        <a href="#denoising">3. إزالة الضجيج (Gaussian vs Median)</a>
+        <a href="#thresholding">4. العتبة الثنائية (Otsu &amp; غيرها)</a>
+        <a href="#sim-pipeline">5. محاكي تفاعلي: ضجيج ← فلتر ← حواف</a>
+        <a href="#blob">6. كشف الكتل (BLOB Detection)</a>
+        <a href="#morphology">7. المورفولوجيا (Opening &amp; Closing)</a>
+        <a href="#fill-holes">8. ملء الثقوب وإعادة الكشف</a>
+        <a href="#code-fill">9. تمارين إكمال الكود (عملي)</a>
+        <a href="#mcq">10. بنك أسئلة الأتمتة (MCQ)</a>
+        <a href="#flashcards">11. بطاقات المراجعة السريعة</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <h1>الجلسة 2: الضجيج، كشف الحواف، العتبة، BLOB والمورفولوجيا</h1>
+        <p>رحلة كاملة لتحويل صورة رمادية مشوشة إلى كائنات مفصولة ومعدودة بدقة: إضافة وإزالة الضجيج (<code>Gaussian</code> و <code>Median</code>)، كشف الحواف (<code>Sobel</code>, <code>Prewitt</code>, <code>Laplace</code>)، العتبة (<code>Otsu</code>)، كشف الكتل (<code>label</code> &amp; <code>regionprops</code>)، والعمليات المورفولوجية.</p>
+      </section>
+
+      <!-- 1. Noise Addition -->
+      <section id="noise" class="card">
+        <h2>1. إضافة الضجيج (Noise Addition)</h2>
+        <div class="callout intuition">
+          <span class="callout-title">💡 لماذا نضيف ضجيجاً للصورة أولاً؟</span>
+          لفهم سبب حاجتنا إلى المرشحات منخفضة التمرير (Low-Pass Filters)، نضيف ضجيجاً اصطناعياً لصورة نظيفة (<code>data.coins()</code>) لنرى كيف يفسد الضجيج عملية كشف الحواف.
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Adding Gaussian &amp; Salt-and-Pepper Noise</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>from skimage import util, data, filters
+import skimage.morphology as mp
+from skimage.measure import label, regionprops
+
+gray = util.img_as_float(data.coins())
+
+# خيارات mode: 'gaussian', 'localvar', 'poisson', 'salt', 'pepper', 's&amp;p', 'speckle'
+g_gray   = util.random_noise(gray, mode='gaussian', var=0.01, mean=0.05)
+snp_gray = util.random_noise(gray, mode='s&amp;p', amount=0.03)</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>نوع الضجيج</th>
+                <th>المعاملات الأساسية</th>
+                <th>شكله في الصورة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gaussian</code></td>
+                <td><code>var=0.01, mean=0.05</code></td>
+                <td>تغيّر عشوائي مستمر في شدة البكسلات يشبه التغبّش الحبيبي.</td>
+              </tr>
+              <tr>
+                <td><code>s&amp;p</code> (Salt &amp; Pepper)</td>
+                <td><code>amount=0.03</code></td>
+                <td>نقاط بيضاء (<code>1</code>) وسوداء (<code>0</code>) متفرقة وحادة جداً.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p2_1.png" alt="Original vs Gaussian vs S&P Noise" />
+          <figcaption>الصورة الأصلية <code>coins</code> مقارنة بصورة ضجيج Gaussian وضجيج Salt &amp; Pepper.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 2. Edge Detection with Noise -->
+      <section id="edges-noisy" class="card">
+        <h2>2. كشف الحواف مع وجود الضجيج (ومقارنة المرشحات)</h2>
+        <p>قبل كشف الحواف، يُفضّل تحويل الصورة إلى رمادية (Grayscale)، وعند عرضها بـ <code>plt.imshow</code> يجب تمرير <code>cmap="gray"</code>.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Sobel, Prewitt &amp; Laplace</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># Sobel و Prewitt: يطبقان المشتق الأول أفقياً وعمودياً ثم يدمجانهما
+sobel_gray   = filters.sobel(gray)
+prewitt_gray = filters.prewitt(gray)
+
+# Laplace: المشتق الثاني (نستخدم clip(0,1) لأن القيم قد تتجاوز النطاق)
+laplace_gray = filters.laplace(gray).clip(0, 1)</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p4_2.png" alt="Edge detection with noise" />
+          <figcaption>مقارنة <code>Sobel</code> و <code>Prewitt</code> و <code>Laplace</code> على الصورة الأصلية والمشوشة بـ Gaussian و S&amp;P.</figcaption>
+        </figure>
+
+        <div class="callout trap">
+          <span class="callout-title">⚠️ سؤال امتحاني مؤكد: تفسير النتائج (Explain The Results)</span>
+          <ol>
+            <li><strong>لماذا يظهر الضجيج كحواف؟</strong> لأن الحافة في الصورة هي <strong>تغيّر مفاجئ في اللون بين بكسلين</strong>، وبالتعريف فإن الضجيج هو تغيّر مفاجئ أيضاً، لذا يلتقطه كاشف الحواف كـ <strong>حواف كاذبة (False Edges)</strong>.</li>
+            <li><strong>الفرق بين Laplace و (Sobel / Prewitt):</strong>
+              <ul>
+                <li><code>Laplace</code> هو <strong>مشتق ثانٍ (2nd derivative)</strong>، لذا هو <strong>أكثر حساسية للضجيج</strong> من <code>Sobel</code> و <code>Prewitt</code> (المشتق الأول <code>1st derivative</code>).</li>
+                <li>في المقابل، الحواف التي يكتشفها <code>Laplace</code> تكون <strong>أنحف (Thinner)</strong> من حواف <code>Sobel</code> و <code>Prewitt</code>.</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3. Noise Removal -->
+      <section id="denoising" class="card">
+        <h2>3. إزالة الضجيج (Gaussian Filter مقابل Median Filter)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Python — Low-Pass Filtering</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># 1. فلتر Gaussian لإزالة ضجيج Gaussian
+gg_gray_1 = filters.gaussian(g_gray, sigma=0.5)
+gg_gray_2 = filters.gaussian(g_gray, sigma=1.0)
+gg_gray_3 = filters.gaussian(g_gray, sigma=2.5)
+
+# 2. فلتر Median لإزالة ضجيج Salt &amp; Pepper باستخدام نواة مستطيلة
+msnp_gray_1 = filters.median(snp_gray, mp.footprint_rectangle([3, 3]))
+msnp_gray_2 = filters.median(snp_gray, mp.footprint_rectangle([5, 5]))
+msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p6_3.png" alt="Noise removal comparison" />
+          <figcaption>تأثير زيادة <code>sigma</code> في Gaussian (الصف العلوي) وزيادة حجم النواة في Median (الصف السفلي).</figcaption>
+        </figure>
+
+        <div class="callout intuition">
+          <span class="callout-title">📌 تفسير النتائج (Explain The Results):</span>
+          <ul>
+            <li><strong>مرشح Gaussian:</strong> لم يُزل الضجيج بالكامل بل تسرّبت بعض حبيبات الضجيج، وكلما زادت قوة المرشح (<code>sigma</code>) أصبحت الصورة الناتجة <strong>أقل حدة (Less sharp / أكثر ضبابية)</strong>.</li>
+            <li><strong>مرشح Median:</strong> كان <strong>أنجح بكثير</strong> في إزالة ضجيج <code>Salt &amp; Pepper</code> (لأنه يأخذ الوسيط فيتجاهل النقاط المتطرفة 0 و 1)، لكنه مع تكبير النواة يزيل أيضاً قدراً من التفاصيل الدقيقة (Features).</li>
+          </ul>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p7_4.png" alt="Edge detection after denoising" />
+          <figcaption>نتيجة كشف الحواف (<code>Sobel</code>, <code>Prewitt</code>, <code>Laplace</code>) <strong>بعد</strong> إزالة الضجيج — اختفت الحواف الكاذبة!</figcaption>
+        </figure>
+      </section>
+
+      <!-- 4. Thresholding -->
+      <section id="thresholding" class="card">
+        <h2>4. العتبة الثنائية (Thresholding)</h2>
+        <p>بعد الحصول على خريطة الحواف (مثل <code>sobel_degauss</code> و <code>sobel_desnp</code>)، نحوّلها إلى صورة ثنائية (Binary: أبيض وأسود فقط) باستخدام خوارزمية <strong>Otsu</strong> التي تحسب العتبة المثلى تلقائياً:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Otsu Thresholding</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>threshold_gray_gauss = sobel_degauss &gt; filters.threshold_otsu(sobel_degauss)
+threshold_gray_snp   = sobel_desnp   &gt; filters.threshold_otsu(sobel_desnp)</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p8_5.png" alt="Otsu thresholding" />
+          <figcaption>تحويل خريطة حواف Sobel إلى صورة ثنائية عبر <code>filters.threshold_otsu</code>.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="callout-title">💡 خوارزميات عتبة أخرى مذكورة في الجلسة:</span>
+          <code>filters.threshold_li</code> (عتبة عامة تعتمد على تقليل الإنتروبيا المتقاطعة)، و <code>filters.threshold_local</code> و <code>filters.threshold_sauvola</code> (عتبات محلية تتكيّف مع اختلاف الإضاءة في مناطق الصورة).
+        </div>
+      </section>
+
+      <!-- 5. Interactive Simulator -->
+      <section id="sim-pipeline" class="card">
+        <h2>5. محاكي تفاعلي: خط أنابيب الجلسة 2 (ضجيج ← فلتر ← حواف ← عتبة)</h2>
+        <p>جرّب بنفسك كيف يؤثر الضجيج على كشف الحواف، وكيف يحلّ <code>Median</code> مشكلة <code>Salt &amp; Pepper</code> مقارنةً بـ <code>Gaussian</code>:</p>
+        <div class="sim-box">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label><span>1. نوع الضجيج</span></label>
+              <select id="s2-noise">
+                <option value="none">بدون ضجيج</option>
+                <option value="snp" selected>Salt &amp; Pepper (نقاط بيضاء وسوداء)</option>
+                <option value="gauss">Gaussian Noise (ضجيج حبيبي)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label><span>2. مرشح إزالة الضجيج</span></label>
+              <select id="s2-denoise">
+                <option value="none">بدون فلتر</option>
+                <option value="gauss">Gaussian 3x3 (ينعّم)</option>
+                <option value="median">Median 3x3 (الوسيط)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label><span>3. كاشف الحواف + العتبة</span></label>
+              <select id="s2-edge">
+                <option value="none">عرض الصورة بعد الفلتر فقط</option>
+                <option value="sobel" selected>Sobel (مشتق أول)</option>
+                <option value="laplace">Laplace (مشتق ثانٍ - حساس جداً)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label><span>عتبة الثنائية (Threshold)</span><span id="s2-th-val">إيقاف</span></label>
+              <input id="s2-th" type="range" min="0" max="150" step="10" value="0" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <strong>المدخل (مع الضجيج)</strong>
+              <canvas id="s2-canvas-in" class="sim-canvas" width="240" height="180"></canvas>
+            </div>
+            <div>
+              <strong>المخرج النهائي</strong>
+              <canvas id="s2-canvas-out" class="sim-canvas" width="240" height="180"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BLOB Detection -->
+      <section id="blob" class="card">
+        <h2>6. كشف الكتل (BLOB Detection) والاتصالية</h2>
+        <p>الهدف من <code>BLOB Detection</code> هو تجميع البكسلات البيضاء المتصلة وإعطاء كل كائن رقم تعريف (Label ID) وحساب خصائصه مثل مركز الثقل <code>centroid</code>.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Connected Components &amp; regionprops</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># connectivity=1 تعني 4-connectivity (أعلى/أسفل/يمين/يسار)
+label_4 = label(threshold_gray_snp, connectivity=1)
+print(f"Number of labels in 4 connectivity: {label_4.max()}")
+
+# connectivity=2 تعني 8-connectivity (تشمل الأقطار الأربعة أيضاً)
+label_8 = label(threshold_gray_snp, connectivity=2)
+print(f"Number of labels in 8 connectivity: {label_8.max()}")
+
+# استخراج خصائص كل كتلة ورسم مركز ثقلها
+props = regionprops(label_4)
+for prop in props:
+    y, x = prop.centroid  # انتبه: centroid يعيد (الصف y, العمود x)
+    ax.plot(x, y, "ro", markersize=8)
+    ax.text(x + 3, y, f"ID: {prop.label}", color="white")</code></pre>
+        </div>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s2/s2_p10_6.png" alt="BLOB 4-connectivity" />
+            <figcaption>كشف الكتل باستخدام <code>connectivity=1</code> (4-connectivity).</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s2/s2_p11_7.png" alt="BLOB 8-connectivity" />
+            <figcaption>كشف الكتل باستخدام <code>connectivity=2</code> (8-connectivity).</figcaption>
+          </figure>
+        </div>
+
+        <div class="callout trap">
+          <span class="callout-title">⚠️ فخّان مهمان في BLOB Detection:</span>
+          <ul>
+            <li><code>connectivity=1</code> تعني <strong>4-connectivity</strong>، بينما <code>connectivity=2</code> تعني <strong>8-connectivity</strong> (وليس العكس، لا تخلط بين الرقم 1/2 وعدد الجيران 4/8!).</li>
+            <li><code>prop.centroid</code> تُعيد <code>(y, x)</code> (الصف ثم العمود)، بينما دالة الرسم <code>ax.plot(x, y)</code> تأخذ <code>(x, y)</code>!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7. Morphology -->
+      <section id="morphology" class="card">
+        <h2>7. العمليات المورفولوجية (Morphology: Opening &amp; Closing)</h2>
+        <p>تُستخدم المورفولوجيا لتنظيف الصور الثنائية وتحسين شكل الكائنات باستخدام عنصر بنائي (Structuring Element) مثل قرص <code>mp.disk(radius)</code>.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Opening &amp; Closing</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>se_1 = mp.disk(1)
+se_3 = mp.disk(3)
+se_5 = mp.disk(5)
+
+open_1  = mp.opening(threshold_gray_snp, se_1)   # Erosion ثم Dilation
+close_1 = mp.closing(threshold_gray_snp, se_1)   # Dilation ثم Erosion</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p12_8.png" alt="Morphology before filling holes" />
+          <figcaption>نتيجة <code>Opening</code> (الصف العلوي: فارغ/أسود!) و <code>Closing</code> (الصف السفلي) بأقراص 1، 3، 5.</figcaption>
+        </figure>
+
+        <div class="callout danger">
+          <span class="callout-title">🚨 سؤال امتحاني ذهبي: لماذا كانت نتيجة Opening فارغة (Why Opening Is empty)?</span>
+          لأن حواف العملات في الصورة الثنائية كانت <strong>أنحف من 3 بكسلات</strong> (أرق من العنصر البنائي)، ولأن عملية <code>Opening</code> تبدأ بالتآكل (<code>Erosion</code>)، فقد محت الحواف الرقيقة بالكامل قبل أن تتمكن عملية التوسيع (<code>Dilation</code>) من استعادتها!
+        </div>
+      </section>
+
+      <!-- 8. Fill Holes -->
+      <section id="fill-holes" class="card">
+        <h2>8. ملء الثقوب (<code>remove_small_holes</code>) وإعادة كشف الكتل</h2>
+        <p>لحل مشكلة الحواف المفرغة، نملأ الثقوب الداخلية أولاً باستخدام <code>mp.remove_small_holes</code>، ثم نطبق <code>Opening</code> و <code>Closing</code> و <code>BLOB Detection</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Fill Holes then Morphology &amp; Labeling</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code># القيمة الافتراضية لـ max_size هي 64؛ رفعناها إلى 1024 لتشمل ثقوب العملات الكبيرة
+holes_filled = mp.remove_small_holes(threshold_gray_snp, connectivity=2, max_size=1024)
+
+open_3  = mp.opening(holes_filled, mp.disk(3))
+close_3 = mp.closing(holes_filled, mp.disk(3))
+
+label_4 = label(close_3, connectivity=1)
+label_8 = label(close_3, connectivity=2)</code></pre>
+        </div>
+
+        <figure class="figure">
+          <img src="assets/s2/s2_p14_9.png" alt="Morphology after filling holes" />
+          <figcaption>المورفولوجيا بعد ملء الثقوب: أصبحت العملات ممتلئة وواضحة ولم تعد <code>Opening</code> فارغة.</figcaption>
+        </figure>
+
+        <div class="grid-2">
+          <figure class="figure">
+            <img src="assets/s2/s2_p15_10.png" alt="Final BLOB 4-connectivity" />
+            <figcaption>كشف الكتل النهائي على <code>close_3</code> بـ <code>4-connectivity</code>.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/s2/s2_p16_11.png" alt="Final BLOB 8-connectivity" />
+            <figcaption>كشف الكتل النهائي بـ <code>8-connectivity</code> (ملاحظة: في كود الجلسة الأخير عُرضت <code>label_4</code> بالرسم سهواً بينما حُسبت <code>props = regionprops(label_8)</code>).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 9. Code Fill-in-the-blanks -->
+      <section id="code-fill" class="card">
+        <h2>9. تمارين إكمال فراغات الكود (تحضير للامتحان العملي)</h2>
+
+        <div id="s2-fill1" class="sim-box">
+          <h3>التمرين 1: إضافة ضجيج Salt &amp; Pepper وإزالته ثم كشف الحواف</h3>
+          <div class="code-block">
+            <div class="code-header"><span>Python — Fill in the blanks</span></div>
+            <pre><code>gray = util.img_as_float(data.coins())
+# إضافة ضجيج الملح والفلفل بنسبة 3%
+snp_gray = util.<input class="blank-input" data-answer="random_noise" placeholder="???" />(gray, mode='<input class="blank-input" data-answer="s&p" placeholder="???" />', amount=0.03)
+# إزالة الضجيج بفلتر الوسيط بنواة 3x3
+clean = filters.<input class="blank-input" data-answer="median" placeholder="???" />(snp_gray, mp.footprint_rectangle([3, 3]))
+# كشف الحواف بمرشح Sobel
+edges = filters.<input class="blank-input" data-answer="sobel" placeholder="???" />(clean)</code></pre>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
+            <button class="btn reveal-fill-btn" type="button">إظهار الحل والشرح</button>
+            <button class="btn reset-fill-btn" type="button">إعادة</button>
+          </div>
+          <p class="fill-status" style="font-weight:700; margin-top:0.5rem;"></p>
+          <div class="solution-box">
+            <strong>شرح الحل:</strong>
+            <ul>
+              <li><code>random_noise</code> مع <code>mode='s&p'</code> يضيف ضجيج Salt &amp; Pepper.</li>
+              <li><code>median</code> هو المرشح الأنسب لإزالة ضجيج <code>s&amp;p</code>.</li>
+              <li><code>sobel</code> يحسب تدرج الحواف (المشتق الأول).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="s2-fill2" class="sim-box">
+          <h3>التمرين 2: عتبة Otsu، ملء الثقوب، والمورفولوجيا و BLOB</h3>
+          <div class="code-block">
+            <div class="code-header"><span>Python — Fill in the blanks</span></div>
+            <pre><code>binary = edges &gt; filters.<input class="blank-input" data-answer="threshold_otsu" placeholder="???" />(edges)
+# ملء الثقوب التي تصل مساحتها حتى 1024 بكسل
+filled = mp.<input class="blank-input" data-answer="remove_small_holes" placeholder="???" />(binary, connectivity=2, max_size=1024)
+# تطبيق Closing بقرص نصف قطره 3
+closed = mp.<input class="blank-input" data-answer="closing" placeholder="???" />(filled, mp.disk(3))
+# ترقيم الكائنات باتصالية 8
+lbl = label(closed, connectivity=<input class="blank-input" data-answer="2" placeholder="?" />)</code></pre>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
+            <button class="btn reveal-fill-btn" type="button">إظهار الحل والشرح</button>
+            <button class="btn reset-fill-btn" type="button">إعادة</button>
+          </div>
+          <p class="fill-status" style="font-weight:700; margin-top:0.5rem;"></p>
+          <div class="solution-box">
+            <strong>شرح الحل:</strong>
+            <ul>
+              <li><code>threshold_otsu</code> تحسب عتبة الفصل الثنائي تلقائياً.</li>
+              <li><code>remove_small_holes</code> تملأ الفجوات داخل الكائنات المغلقة.</li>
+              <li><code>closing</code> تُجري Dilation ثم Erosion لسد الفجوات الصغيرة.</li>
+              <li><code>connectivity=2</code> في دالة <code>label</code> يمثل <code>8-connectivity</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. MCQ -->
+      <section id="mcq" class="card">
+        <h2>10. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <div id="s2-mcq"></div>
+      </section>
+
+      <!-- 11. Flashcards -->
+      <section id="flashcards" class="card">
+        <h2>11. بطاقات المراجعة السريعة (Flashcards)</h2>
+        <div id="s2-flashcards"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    // --- Simulator: Noise -> Denoise -> Edge -> Threshold ---
+    (function () {
+      const cIn = document.getElementById("s2-canvas-in");
+      const cOut = document.getElementById("s2-canvas-out");
+      if (!cIn || !cOut) return;
+      const ctxI = cIn.getContext("2d");
+      const ctxO = cOut.getContext("2d");
+      const W = cIn.width, H = cIn.height;
+
+      // Build clean synthetic coins grayscale buffer
+      const clean = new Uint8ClampedArray(W * H);
+      function initClean() {
+        const tmp = document.createElement("canvas");
+        tmp.width = W; tmp.height = H;
+        const t = tmp.getContext("2d");
+        t.fillStyle = "#222";
+        t.fillRect(0, 0, W, H);
+        const coins = [[65, 60, 32, "#ccc"], [165, 65, 28, "#bbb"], [110, 130, 34, "#ddd"], [195, 135, 22, "#aaa"]];
+        coins.forEach(([x, y, r, c]) => {
+          t.fillStyle = c;
+          t.beginPath(); t.arc(x, y, r, 0, Math.PI * 2); t.fill();
+        });
+        const d = t.getImageData(0, 0, W, H).data;
+        for (let i = 0; i < W * H; i++) clean[i] = d[i * 4];
+      }
+      initClean();
+
+      const selNoise = document.getElementById("s2-noise");
+      const selDenoise = document.getElementById("s2-denoise");
+      const selEdge = document.getElementById("s2-edge");
+      const rngTh = document.getElementById("s2-th");
+
+      function drawGray(ctx, buf) {
+        const img = ctx.createImageData(W, H);
+        for (let i = 0; i < W * H; i++) {
+          const v = Math.max(0, Math.min(255, buf[i]));
+          img.data[i * 4] = v;
+          img.data[i * 4 + 1] = v;
+          img.data[i * 4 + 2] = v;
+          img.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function run() {
+        const thVal = parseInt(rngTh.value, 10);
+        document.getElementById("s2-th-val").textContent = thVal === 0 ? "إيقاف" : thVal;
+
+        const noisy = new Float32Array(W * H);
+        const nMode = selNoise.value;
+        // Deterministic pseudo-random for crisp UX
+        let seed = 42;
+        const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+        for (let i = 0; i < W * H; i++) {
+          let v = clean[i];
+          if (nMode === "snp") {
+            const r = rand();
+            if (r < 0.025) v = 255;
+            else if (r < 0.05) v = 0;
+          } else if (nMode === "gauss") {
+            v += (rand() + rand() - 1) * 45;
+          }
+          noisy[i] = Math.max(0, Math.min(255, v));
+        }
+        drawGray(ctxI, noisy);
+
+        // Denoise
+        const denoised = new Float32Array(W * H);
+        const dMode = selDenoise.value;
+        if (dMode === "none") {
+          denoised.set(noisy);
+        } else {
+          for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+              const vals = [];
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const yy = Math.max(0, Math.min(H - 1, y + dy));
+                  const xx = Math.max(0, Math.min(W - 1, x + dx));
+                  vals.push(noisy[yy * W + xx]);
+                }
+              }
+              if (dMode === "median") {
+                vals.sort((a, b) => a - b);
+                denoised[y * W + x] = vals[4];
+              } else {
+                const w = [1,2,1, 2,4,2, 1,2,1];
+                let sum = 0;
+                for (let k = 0; k < 9; k++) sum += vals[k] * w[k];
+                denoised[y * W + x] = sum / 16;
+              }
+            }
+          }
+        }
+
+        // Edge
+        const out = new Float32Array(W * H);
+        const eMode = selEdge.value;
+        if (eMode === "none") {
+          out.set(denoised);
+        } else {
+          for (let y = 1; y < H - 1; y++) {
+            for (let x = 1; x < W - 1; x++) {
+              const p = (dx, dy) => denoised[(y + dy) * W + (x + dx)];
+              if (eMode === "sobel") {
+                const gx = -p(-1,-1) + p(1,-1) - 2*p(-1,0) + 2*p(1,0) - p(-1,1) + p(1,1);
+                const gy = -p(-1,-1) - 2*p(0,-1) - p(1,-1) + p(-1,1) + 2*p(0,1) + p(1,1);
+                out[y * W + x] = Math.min(255, Math.hypot(gx, gy) * 0.5);
+              } else {
+                const lap = p(0,-1) + p(-1,0) - 4*p(0,0) + p(1,0) + p(0,1);
+                out[y * W + x] = Math.min(255, Math.abs(lap) * 1.6);
+              }
+            }
+          }
+        }
+
+        if (thVal > 0) {
+          for (let i = 0; i < W * H; i++) out[i] = out[i] > thVal ? 255 : 0;
+        }
+        drawGray(ctxO, out);
+      }
+
+      [selNoise, selDenoise, selEdge, rngTh].forEach((el) => el.addEventListener("input", run));
+      run();
+    })();
+
+    initCodeFill("s2-fill1");
+    initCodeFill("s2-fill2");
+
+    initMCQ("s2-mcq", [
+      {
+        q: "لماذا يلتقط كاشف الحواف الضجيج على أنه حواف؟",
+        options: [
+          "لأن الضجيج يغيّر نظام الألوان من RGB إلى BGR",
+          "لأن الحافة هي تغيّر مفاجئ في اللون بين بكسلين، والضجيج يمثل تغيّراً مفاجئاً أيضاً (حواف كاذبة)",
+          "لأن كواشف الحواف تعمل فقط على الصور الملونة",
+          "بسبب عدم استخدام <code>cmap='gray'</code>"
+        ],
+        answer: 1,
+        explain: "الحافة بالتعريف هي تغيّر مفاجئ في الشدة اللونية، والضجيج يحدث تغيّرات حادة عشوائية فتظهر كحواف كاذبة."
+      },
+      {
+        q: "أي كاشف حواف يعتمد على المشتق الثاني (2nd derivative) ويكون أكثر حساسية للضجيج لكنه يعطي حوافاً أنحف؟",
+        options: ["Sobel", "Prewitt", "Laplace", "Median"],
+        answer: 2,
+        explain: "مرشح <code>Laplace</code> هو مشتق ثانٍ، لذا هو أكثر حساسية للضجيج من <code>Sobel</code> و <code>Prewitt</code> (المشتق الأول) وحوافه أنحف."
+      },
+      {
+        q: "أي مرشح كان أنجح بكثير في إزالة ضجيج <code>Salt &amp; Pepper</code>؟",
+        options: [
+          "مرشح <code>Gaussian</code>",
+          "مرشح <code>Median</code>",
+          "مرشح <code>Sobel</code>",
+          "مرشح <code>Laplace</code>"
+        ],
+        answer: 1,
+        explain: "مرشح الوسيط <code>Median</code> يرتب القيم في النافذة ويأخذ القيمة الوسطى، لذا يتجاهل النقاط المتطرفة (0 و 1) بفعالية عالية."
+      },
+      {
+        q: "ماذا يحدث للصورة عند زيادة قيمة <code>sigma</code> في مرشح <code>Gaussian</code>؟",
+        options: [
+          "تزداد حدة الحواف",
+          "تقل حدة الصورة وتصبح أكثر ضبابية (Less sharp)",
+          "تتحول الصورة إلى ثنائية (Binary)",
+          "يزداد عدد البكسلات في الصورة"
+        ],
+        answer: 1,
+        explain: "كلما زادت <code>sigma</code> في مرشح Gaussian زاد التنعيم وفقدت الصورة حدتها وتفاصيلها الدقيقة."
+      },
+      {
+        q: "في دالة <code>skimage.measure.label(img, connectivity=2)</code>، ماذا تعني القيمة <code>connectivity=2</code>؟",
+        options: [
+          "2-connectivity",
+          "4-connectivity",
+          "8-connectivity (تشمل الجيران القطريين)",
+          "فصل الصورة إلى لونين فقط"
+        ],
+        answer: 2,
+        explain: "في <code>skimage</code> لصورة ثنائية الأبعاد: <code>connectivity=1</code> تعني 4-connectivity، و <code>connectivity=2</code> تعني 8-connectivity."
+      },
+      {
+        q: "لماذا كانت نتيجة عملية <code>mp.opening(threshold_gray_snp, mp.disk(3))</code> فارغة (سوداء بالكامل) قبل ملء الثقوب؟",
+        options: [
+          "لأن دالة <code>opening</code> تمحو الكائنات البيضاء دائماً",
+          "لأن حواف العملات كانت أنحف من 3 بكسلات فأزالها التآكل (Erosion) بالكامل",
+          "لأن الصورة لم تكن رمادية",
+          "لأن <code>disk(3)</code> عنصر بنائي غير صالح"
+        ],
+        answer: 1,
+        explain: "عملية Opening تبدأ بالتآكل (Erosion)، وبما أن الحواف أرق من العنصر البنائي فقد اختفت تماماً."
+      },
+      {
+        q: "ما هو الترتيب الصحيح لعمليتي <code>Opening</code> و <code>Closing</code>؟",
+        options: [
+          "Opening = Dilation ثم Erosion | Closing = Erosion ثم Dilation",
+          "Opening = Erosion ثم Dilation | Closing = Dilation ثم Erosion",
+          "كلاهما يطبق Erosion فقط",
+          "كلاهما يطبق Dilation فقط"
+        ],
+        answer: 1,
+        explain: "<code>Opening</code> تبدأ بـ Erosion ثم Dilation (تزيل النقاط الصغيرة)، و<code>Closing</code> تبدأ بـ Dilation ثم Erosion (تسد الفجوات)."
+      },
+      {
+        q: "في <code>mp.remove_small_holes(img, connectivity=2, max_size=1024)</code>، ما فائدة رفع <code>max_size</code> من القيمة الافتراضية <code>64</code> إلى <code>1024</code>؟",
+        options: [
+          "لزيادة حجم الصورة الناتجة",
+          "لأن ثقوب العملات مساحتها أكبر من 64 بكسل ولن تُملأ بالقيمة الافتراضية",
+          "لتسريع تنفيذ الخوارزمية",
+          "لتحويل الصورة إلى float64"
+        ],
+        answer: 1,
+        explain: "المعامل <code>max_size</code> يحدد أقصى مساحة للثقب ليتم ملؤه؛ الثقوب الكبيرة داخل العملات تتجاوز 64 بكسل."
+      },
+      {
+        q: "ماذا تُعيد الخاصية <code>prop.centroid</code> عند المرور على عناصر <code>regionprops</code>؟",
+        options: [
+          "<code>(x, y)</code> العمود ثم الصف",
+          "<code>(y, x)</code> الصف ثم العمود",
+          "مساحة الكتلة بالبكسلات",
+          "رقم المعرّف <code>label</code>"
+        ],
+        answer: 1,
+        explain: "تُعيد <code>prop.centroid</code> إحداثيات المصفوفة <code>(row, col)</code> أي <code>(y, x)</code>، لذا عند رسمها بـ <code>ax.plot</code> نكتب <code>ax.plot(x, y)</code>."
+      },
+      {
+        q: "أيٌّ مما يلي يُعد من خوارزميات العتبة المذكورة في الجلسة لتجربتها بديلاً عن <code>otsu</code>؟",
+        options: [
+          "<code>threshold_li</code> و <code>threshold_sauvola</code>",
+          "<code>threshold_sift</code> و <code>threshold_orb</code>",
+          "<code>threshold_rgb</code> و <code>threshold_lab</code>",
+          "<code>threshold_canny</code> و <code>threshold_sobel</code>"
+        ],
+        answer: 0,
+        explain: "ذُكرت خوارزميات <code>li</code> و <code>local</code> و <code>sauvola</code> كخوارزميات عتبة بديلة."
+      }
+    ]);
+
+    initFlashcards("s2-flashcards", [
+      { tag: "ضجيج", front: "<code>util.random_noise(img, mode='s&amp;p', amount=0.03)</code>", back: "إضافة ضجيج Salt &amp; Pepper بنسبة 3% من البكسلات." },
+      { tag: "مرشح", front: "<code>filters.median(img, mp.footprint_rectangle([3,3]))</code>", back: "أفضل مرشح لإزالة ضجيج Salt &amp; Pepper دون تشويه كبير للحواف." },
+      { tag: "حواف", front: "<code>Sobel / Prewitt</code> vs <code>Laplace</code>", back: "Sobel/Prewitt مشتق أول (أقل حساسية للضجيج)؛ Laplace مشتق ثانٍ (حساس جداً للضجيج وحوافه أنحف)." },
+      { tag: "عتبة", front: "<code>filters.threshold_otsu(img)</code>", back: "إيجاد قيمة العتبة المثلى تلقائياً لفصل الصورة إلى خلفية وكائنات." },
+      { tag: "BLOB", front: "<code>connectivity=1</code> vs <code>connectivity=2</code>", back: "<code>1</code> تعني 4-connectivity، و <code>2</code> تعني 8-connectivity." },
+      { tag: "مورفولوجيا", front: "لماذا كانت <code>Opening</code> فارغة؟", back: "لأن الحواف كانت أنحف من العنصر البنائي فأزالها الـ Erosion في بداية الـ Opening." },
+      { tag: "مورفولوجيا", front: "<code>mp.remove_small_holes(..., max_size=1024)</code>", back: "ملء الثقوب المغلقة التي لا تتجاوز مساحتها 1024 بكسل (الافتراضي 64)." },
+      { tag: "إحداثيات", front: "<code>y, x = prop.centroid</code>", back: "إحداثيات مركز الكتلة تأتي بصيغة <code>(row, col)</code> أي <code>(y, x)</code>." }
+    ]);
+  </script>
+</body>
+</html>

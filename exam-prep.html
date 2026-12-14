@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المراجعة السريعة والامتحان التجريبي الشامل — الروبوتية والرؤية الحاسوبية</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <span>🤖 الروبوتية والرؤية الحاسوبية</span>
+      <span class="badge">المراجعة والامتحان التجريبي</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn" href="session6.html">▶ الجلسة 6</a>
+      <a class="btn" href="index.html">🏠 الرئيسية</a>
+      <button id="theme-toggle" class="btn" type="button">☀️ الوضع الفاتح</button>
+    </div>
+  </header>
+
+  <div class="layout-with-sidebar">
+    <aside class="sidebar">
+      <h4>فهرس المراجعة</h4>
+      <nav>
+        <a href="#cheatsheet">1. ملخص الزبدة للامتحان (Cheat Sheet)</a>
+        <a href="#traps">2. أهم 10 فخاخ امتحانية</a>
+        <a href="#mock-code">3. تحدي إكمال الكود الشامل</a>
+        <a href="#mock-mcq">4. الامتحان التجريبي الشامل (15 سؤالاً)</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <h1>🎯 صفحة المراجعة المركزة والامتحان التجريبي الشامل</h1>
+        <p>تغطي جميع الجلسات المطلوبة للامتحان: <strong>الجلسة 1، الجلسة 2، الجلسة 3، الجلسة 4 (بدون Superpixels)، والجلسة 6</strong> (الجلسة 5 محذوفة).</p>
+      </section>
+
+      <!-- 1. Cheat Sheet -->
+      <section id="cheatsheet" class="card">
+        <h2>1. ملخص الزبدة للامتحان (Cheat Sheet)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الجلسة</th>
+                <th>أهم الدوال والمفاهيم</th>
+                <th>نقطة الامتحان الذهبية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>الجلسة 1</strong><br />أساسيات الصور</td>
+                <td><code>util.img_as_float</code>, <code>img_as_float32</code>, <code>np.clip</code>, <code>np.copy</code>, <code>cv2.cvtColor</code>, <code>GaussianBlur</code>, <code>calcHist</code></td>
+                <td><code>OpenCV</code> يقرأ <code>BGR</code>، و<code>cvtColor</code> تفشل مع <code>float64</code> (تحتاج <code>float32</code>). في <code>LAB</code> زيادة <code>A</code> تميل للأحمر و<code>B</code> للأصفر.</td>
+              </tr>
+              <tr>
+                <td><strong>الجلسة 2</strong><br />الضجيج والحواف والمورفولوجيا</td>
+                <td><code>random_noise</code>, <code>filters.median</code>, <code>sobel/prewitt/laplace</code>, <code>threshold_otsu</code>, <code>label</code>, <code>regionprops</code>, <code>remove_small_holes</code></td>
+                <td><code>Median</code> أنجح مع <code>s&amp;p</code>. <code>Laplace</code> مشتق ثانٍ (أكثر حساسية للضجيج، حواف أنحف). <code>Opening</code> فارغة لأن الحواف أنحف من القرص؛ الحل <code>remove_small_holes(max_size=1024)</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>الجلسة 3</strong><br />التقسيم و Saliency</td>
+                <td><code>active_contour</code>, <code>polygon2mask</code>, <code>watershed</code>, <code>cv2.grabCut</code>, <code>slic</code>, <code>mark_boundaries</code>, <code>Visual Saliency</code></td>
+                <td>استخدم <code>LoG</code> (<code>laplace(gaussian(...))</code>) لمنع Over-segmentation في Watershed. في GrabCut: <code>0,2</code> خلفية و<code>1,3</code> مقدمة. في Saliency العتبة <code>2 * mean</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>الجلسة 4</strong><br />الشكل والنسيج (دون Superpixels)</td>
+                <td><code>find_contours</code>, <code>np.fft.rfft</code>, <code>gabor</code>, <code>graycomatrix</code>, <code>graycoprops</code></td>
+                <td>واصف فورييه: <code>centroid</code> للموقع، <code>/spectrum[0]</code> للحجم، <code>np.abs</code> للدوران (لا يحفظ الحجم الفعلي ولا يفرق عن المرآة). غابور: موجة جيبية × غلاف غاوسي.</td>
+              </tr>
+              <tr>
+                <td><strong>الجلسة 6</strong><br />PyTorch و CNN</td>
+                <td><code>transforms.Compose</code>, <code>SubsetRandomSampler</code>, <code>nn.Sequential</code>, <code>CrossEntropyLoss</code>, <code>Adam</code>, <code>f1_score</code></td>
+                <td><code>Validation</code> بعد كل Epoch؛ <code>Testing</code> بعد انتهاء التدريب. الترتيب: <code>zero_grad → backward → step</code>. قبل الاختبار: <code>model.eval()</code> و <code>torch.no_grad()</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Top 10 Traps -->
+      <section id="traps" class="card">
+        <h2>2. أهم 10 فخاخ امتحانية (راجعها قبل القاعة مباشرة)</h2>
+        <ol>
+          <li><code>img_red = image_flt</code> تنسخ <strong>المرجع</strong> فقط؛ استخدم دائماً <code>np.copy(image_flt)</code>.</li>
+          <li><code>cv2.cvtColor</code> تقبل حتى <code>float32</code> وترمي خطأً مع <code>float64</code> (الناتج من <code>util.img_as_float</code>).</li>
+          <li><code>skimage.measure.label</code>: القيمة <code>connectivity=1</code> تعني <strong>4-connectivity</strong>، و <code>connectivity=2</code> تعني <strong>8-connectivity</strong>.</li>
+          <li><code>y, x = prop.centroid</code> تعيد <code>(الصف, العمود)</code> أي <code>(y, x)</code> بينما <code>ax.plot(x, y)</code> تأخذ <code>(x, y)</code>.</li>
+          <li><code>active_contour</code> في <code>skimage</code> تأخذ إحداثيات وتعيد إحداثيات (ليست Binary Mask)، ونحولها بـ <code>polygon2mask</code>.</li>
+          <li><code>SLIC</code> تحول الصورة تلقائياً تحت الغطاء إلى <code>CIE LAB</code>، وزيادة <code>compactness</code> تجعل الرقع مربعة أكثر.</li>
+          <li>واصف فورييه بطول <code>n_coefficients</code> يبدأ من <code>spectrum[1:n+1]</code> (لأن <code>spectrum[0]</code> للتطبيع فقط).</li>
+          <li>في <code>GLCM</code>: زيادة <code>homogeneity</code> تعني تشابه البكسلات المتجاورة، وزيادة <code>contrast</code> تعني اختلافها.</li>
+          <li>في PyTorch: <code>image.permute(1, 2, 0)</code> ضرورية عند العرض لأن PyTorch يخزن <code>(C, H, W)</code>.</li>
+          <li>مقياس <code>F1-Score</code> هو الأنسب عند <strong>عدم توازن الأصناف (Imbalanced datasets)</strong> لأنه يوازن بين Precision و Recall.</li>
+        </ol>
+      </section>
+
+      <!-- 3. Mock Code -->
+      <section id="mock-code" class="card">
+        <h2>3. تحدي إكمال الكود الشامل (مختلط من الجلسات)</h2>
+        <div id="exam-fill" class="sim-box">
+          <div class="code-block">
+            <div class="code-header"><span>Python — Comprehensive Exam Coding Challenge</span></div>
+            <pre><code># 1. تحويل لـ float32 قبل OpenCV
+img32 = util.<input class="blank-input" data-answer="img_as_float32" placeholder="???" />(image)
+# 2. تنعيم Gaussian ثم Laplace (LoG) لـ Watershed
+elev = laplace(<input class="blank-input" data-answer="gaussian" placeholder="???" />(gray, sigma=3), ksize=5)
+# 3. تطبيع طيف فورييه بالتردد الصفري
+desc = spectrum[1:33] / spectrum[<input class="blank-input" data-answer="0" placeholder="?" />]
+# 4. خطوات التحديث في PyTorch
+optimizer.<input class="blank-input" data-answer="zero_grad" placeholder="???" />()
+loss.<input class="blank-input" data-answer="backward" placeholder="???" />()
+optimizer.<input class="blank-input" data-answer="step" placeholder="???" />()</code></pre>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
+            <button class="btn reveal-fill-btn" type="button">إظهار الحل والشرح</button>
+            <button class="btn reset-fill-btn" type="button">إعادة</button>
+          </div>
+          <p class="fill-status" style="font-weight:700; margin-top:0.5rem;"></p>
+          <div class="solution-box">
+            <strong>الحل الكامل:</strong> <code>img_as_float32</code>، <code>gaussian</code>، <code>0</code>، <code>zero_grad</code>، <code>backward</code>، <code>step</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Mock Exam MCQ -->
+      <section id="mock-mcq" class="card">
+        <h2>4. الامتحان التجريبي الشامل (15 سؤال أتمتة من كامل المقرر)</h2>
+        <div id="exam-mcq"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/app.js"></script>
+  <script>
+    initCodeFill("exam-fill");
+
+    initMCQ("exam-mcq", [
+      {
+        q: "[جلسة 1] ما المشكلة عند تنفيذ <code>cv2.cvtColor(util.img_as_float(img), cv2.COLOR_RGB2HSV)</code>؟",
+        options: [
+          "<code>img_as_float</code> تعيد <code>float64</code> و <code>cvtColor</code> تدعم حتى <code>float32</code> فقط",
+          "<code>cvtColor</code> لا تدعم <code>HSV</code>",
+          "يجب تمرير <code>None</code> كمعامل ثالث",
+          "الصورة يجب أن تكون رمادية"
+        ],
+        answer: 0,
+        explain: "الحل استخدام <code>util.img_as_float32(img)</code>."
+      },
+      {
+        q: "[جلسة 1] أي ترتيب قنوات تستخدمه <code>cv2.imread</code> افتراضياً؟",
+        options: ["RGB", "BGR", "HSV", "LAB"],
+        answer: 1,
+        explain: "OpenCV تقرأ الصور بترتيب <code>BGR</code>."
+      },
+      {
+        q: "[جلسة 1] في فضاء <code>LAB</code>، زيادة القناة <code>B</code> (index 2) تدفع الصورة نحو أي لون؟",
+        options: ["الأحمر", "الأخضر", "الأصفر", "الأزرق"],
+        answer: 2,
+        explain: "المحور <code>B</code> يتدرج من الأزرق (سالب) إلى الأصفر (موجب)."
+      },
+      {
+        q: "[جلسة 2] أي مرشح أكثر نجاحاً في إزالة ضجيج <code>Salt &amp; Pepper</code>؟",
+        options: ["<code>Gaussian</code>", "<code>Median</code>", "<code>Laplace</code>", "<code>Sobel</code>"],
+        answer: 1,
+        explain: "<code>Median</code> يتجاهل القيم المتطرفة (0 و 1) بفعالية."
+      },
+      {
+        q: "[جلسة 2] لماذا ظهرت نتيجة <code>mp.opening(binary, mp.disk(3))</code> سوداء فارغة قبل ملء الثقوب؟",
+        options: [
+          "لأن الحواف كانت أنحف من 3 بكسلات فأزالها الـ Erosion في بداية Opening",
+          "لأن <code>disk(3)</code> أكبر من حجم الصورة",
+          "لأن الصورة لم تكن <code>float64</code>",
+          "لأن Closing حذفتها"
+        ],
+        answer: 0,
+        explain: "Opening تبدأ بالتآكل (Erosion) مما يمحو الحواف الأرق من العنصر البنائي."
+      },
+      {
+        q: "[جلسة 2] في <code>label(img, connectivity=1)</code> ماذا تمثل القيمة <code>1</code>؟",
+        options: ["8-connectivity", "4-connectivity", "2-connectivity", "1-connectivity"],
+        answer: 1,
+        explain: "<code>connectivity=1</code> تعني 4-connectivity و <code>connectivity=2</code> تعني 8-connectivity."
+      },
+      {
+        q: "[جلسة 3] ما وظيفة <code>polygon2mask</code> في تمرين <code>active_contour</code>؟",
+        options: [
+          "حساب التدرج اللوني",
+          "تحويل إحداثيات المحيط الناتجة إلى صورة ثنائية للعرض",
+          "تطبيق فلتر Gaussian",
+          "حساب F1-Score"
+        ],
+        answer: 1,
+        explain: "<code>active_contour</code> ترجع إحداثيات النقاط، و<code>polygon2mask</code> تحولها لقناع ثنائي."
+      },
+      {
+        q: "[جلسة 3] لماذا نستخدم <code>LoG</code> قبل <code>Watershed</code> بدلاً من <code>Laplace</code> مباشرة؟",
+        options: [
+          "لتقليل التقسيم المفرط (Over-segmentation) الناتج عن حساسية Laplace للضجيج",
+          "لزيادة عدد القطع الصغيرة",
+          "لتحويل الصورة إلى RGB",
+          "لتسريع GrabCut"
+        ],
+        answer: 0,
+        explain: "Gaussian ينعّم الضجيج أولاً ثم يكشف Laplace الحواف النظيفة."
+      },
+      {
+        q: "[جلسة 3] في <code>cv2.grabCut</code>، ما هما رقما الخلفية المؤكدة والخلفية المحتملة في <code>mask</code>؟",
+        options: ["<code>1</code> و <code>3</code>", "<code>0</code> و <code>2</code>", "<code>0</code> و <code>1</code>", "<code>2</code> و <code>3</code>"],
+        answer: 1,
+        explain: "<code>0</code> خلفية مؤكدة و <code>2</code> خلفية محتملة."
+      },
+      {
+        q: "[جلسة 4] في واصفات فورييه، ما الذي يجعل الواصف ثابتاً ضد تغير الحجم (Scale invariant)؟",
+        options: [
+          "الطرح من <code>centroid</code>",
+          "القسمة على <code>spectrum[0]</code>",
+          "استخدام <code>graycomatrix</code>",
+          "استخدام <code>gabor</code>"
+        ],
+        answer: 1,
+        explain: "القسمة على التردد الصفري <code>spectrum[0]</code> تزيل أثر معامل التكبير."
+      },
+      {
+        q: "[جلسة 4] أي خاصية في <code>graycoprops</code> تزداد كلما كانت البكسلات المتجاورة متشابهة؟",
+        options: ["<code>contrast</code>", "<code>dissimilarity</code>", "<code>homogeneity</code>", "لا شيء"],
+        answer: 2,
+        explain: "<code>homogeneity</code> تقيس التجانس وتزداد عند تشابه الجيران."
+      },
+      {
+        q: "[جلسة 4] ما هو تعريف مرشح غابور (Gabor Filter)؟",
+        options: [
+          "موجة جيبية مضروبة بغلاف غاوسي",
+          "مشتق ثانٍ مع عتبة Otsu",
+          "مصفوفة تكرارات رمادية",
+          "تحويل فورييه للمسافة الشعاعية"
+        ],
+        answer: 0,
+        explain: "مرشح غابور يجمع بين موجة جيبية موجهة وغلاف غاوسي لالتقاط التردد والاتجاه."
+      },
+      {
+        q: "[جلسة 6] إذا ارتفع <code>Validation loss</code> بينما استمر <code>Train loss</code> بالانخفاض، فما المشكلة؟",
+        options: ["Underfitting", "Overfitting", "نقص في F1-Score", "خطأ في permute"],
+        answer: 1,
+        explain: "هذا هو المؤشر الكلاسيكي للـ Overfitting (حفظ بيانات التدريب وضعف التعميم)."
+      },
+      {
+        q: "[جلسة 6] ما وظيفة <code>model.eval()</code> قبل التقييم على <code>testloader</code>؟",
+        options: [
+          "تفعيل Dropout",
+          "إيقاف Dropout وتثبيت إحصائيات BatchNorm2d",
+          "حساب التدرجات",
+          "تحديث الأوزان"
+        ],
+        answer: 1,
+        explain: "في وضع التقييم يتوقف الإطفاء العشوائي في Dropout وتثبت إحصائيات BatchNorm."
+      },
+      {
+        q: "[جلسة 6] متى يُفضّل استخدام <code>F1-Score</code> على <code>Accuracy</code>؟",
+        options: [
+          "عندما تكون البيانات متوازنة",
+          "عندما تكون الأصناف غير متوازنة (Imbalanced) ويهّمنا موازنة FP و FN",
+          "أثناء الـ Data Augmentation فقط",
+          "عند استخدام <code>SLIC</code>"
+        ],
+        answer: 1,
+        explain: "<code>F1-Score</code> يجمع بين Precision و Recall وهو معيار أدق للبيانات غير المتوازنة."
+      }
+    ]);
+  </script>
+</body>
+</html>
