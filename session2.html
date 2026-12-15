@@ -71,9 +71,12 @@ snp_gray = util.random_noise(gray, mode='s&amp;p', amount=0.03)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
+                <tr><td><code>from skimage import util, data, filters</code></td><td><code>scikit-image</code></td><td>استيراد أدوات تحويل الأنواع، الصور الجاهزة، والمرشحات.</td><td>تتضمن <code>random_noise</code>، <code>coins</code>، <code>sobel</code>، <code>median</code>، <code>threshold_otsu</code>.</td></tr>
                 <tr><td><code>import skimage.morphology as mp</code></td><td><code>skimage</code></td><td>استيراد أدوات المورفولوجيا باسم مختصر <code>mp</code>.</td><td>توفر <code>disk</code>، <code>opening</code>، <code>closing</code>، <code>remove_small_holes</code>، <code>footprint_rectangle</code>.</td></tr>
-                <tr><td><code>from skimage.measure import label, regionprops</code></td><td><code>skimage.measure</code></td><td>استيراد دوال ترقيم الكتل المتصلة وحساب خصائصها.</td><td><code>label</code> ترقم الكتل، <code>regionprops</code> تستخرج المساحة والمحيط و<code>centroid</code>.</td></tr>
-                <tr><td><code>util.random_noise(gray, mode=...)</code></td><td><code>skimage.util</code></td><td>تضيف ضجيجاً اصطناعياً وتُرجع صورة <code>float64</code> في [0, 1].</td><td><code>mode</code>: <code>'gaussian'</code> (مع <code>mean, var</code>)، <code>'s&amp;p'</code> (مع <code>amount</code>)، <code>'salt'</code>، <code>'pepper'</code>، <code>'poisson'</code>، <code>'speckle'</code>، <code>'localvar'</code>.</td></tr>
+                <tr><td><code>from skimage.measure import label, regionprops</code></td><td><code>skimage.measure</code></td><td>استيراد دوال ترقيم الكتل المتصلة وحساب خصائصها.</td><td><code>label</code> ترقم الكتل، <code>regionprops</code> تستخرج <code>centroid</code> و<code>label</code>.</td></tr>
+                <tr><td><code>gray = util.img_as_float(data.coins())</code></td><td><code>skimage.util</code> + <code>data</code></td><td>تحمل صورة العملات الرمادية وتحولها إلى <code>float64</code> في [0, 1].</td><td>تحويلها لـ <code>float</code> يسهّل إضافة الضجيج وتطبيق المرشحات.</td></tr>
+                <tr><td><code>g_gray = util.random_noise(gray, mode='gaussian', var=0.01, mean=0.05)</code></td><td><code>skimage.util</code></td><td>تضيف ضجيجاً غاوسياً مستمراً بمتوسط 0.05 وتباين 0.01.</td><td>خيارات <code>mode</code>: <code>gaussian</code>، <code>localvar</code>، <code>poisson</code>، <code>salt</code>، <code>pepper</code>، <code>s&amp;p</code>، <code>speckle</code>.</td></tr>
+                <tr><td><code>snp_gray = util.random_noise(gray, mode='s&amp;p', amount=0.03)</code></td><td><code>skimage.util</code></td><td>تضيف ضجيج الملح والفلفل (نقاط 0 و 1) على 3% من البكسلات.</td><td><code>amount</code> يحدد نسبة البكسلات المتأثرة (بين 0 و 1).</td></tr>
               </tbody>
             </table>
           </div>
@@ -179,9 +182,12 @@ msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></p
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>filters.gaussian(g_gray, sigma=0.5)</code></td><td><code>skimage.filters</code></td><td>ينعّم الصورة بمتوسط غاوسي موزون لتقليل الضجيج الحبيبي.</td><td>كلما زادت <code>sigma</code> (مثلاً 0.5 ← 2.5) زاد التنعيم وفقدت الصورة الحدة.</td></tr>
-                <tr><td><code>mp.footprint_rectangle([3, 3])</code></td><td><code>skimage.morphology</code></td><td>تنشئ نافذة مستطيلة/مربعة (Structuring Element) لمرشح Median.</td><td>بدائلها: <code>mp.disk(r)</code> أو <code>mp.square</code> (قديمة). زيادة الحجم (3 ← 7) تزيل ضجيجاً أكبر لكنها تطمس التفاصيل.</td></tr>
-                <tr><td><code>filters.median(snp_gray, footprint)</code></td><td><code>skimage.filters</code></td><td>تستبدل كل بكسل بالوسيط الحسابي لجيرانه ضمن النافذة.</td><td>ممتازة ضد <code>s&amp;p</code> لأن القيم المتطرفة (0 و 1) تقع على أطراف الترتيب ولا تؤثر في الوسيط.</td></tr>
+                <tr><td><code>gg_gray_1 = filters.gaussian(g_gray, sigma=0.5)</code></td><td><code>skimage.filters</code></td><td>ينعّم الصورة بتنعيم غاوسي خفيف (<code>sigma=0.5</code>).</td><td>يحافظ على الحدة نسبياً لكن يترك بعض الضجيج.</td></tr>
+                <tr><td><code>gg_gray_2 = filters.gaussian(g_gray, sigma=1.0)</code></td><td><code>skimage.filters</code></td><td>ينعّم الصورة بدرجة متوسطة (<code>sigma=1.0</code>).</td><td>موازنة وسطية بين إزالة الضجيج والحفاظ على الحواف.</td></tr>
+                <tr><td><code>gg_gray_3 = filters.gaussian(g_gray, sigma=2.5)</code></td><td><code>skimage.filters</code></td><td>ينعّم الصورة بقوة أكبر (<code>sigma=2.5</code>) فتصبح ضبابية.</td><td>كلما زادت <code>sigma</code> قلت حدة الصورة الناتجة.</td></tr>
+                <tr><td><code>msnp_gray_1 = filters.median(snp_gray, mp.footprint_rectangle([3, 3]))</code></td><td><code>skimage.filters</code> + <code>mp</code></td><td>يستبدل كل بكسل بوسيط جيرانه في نافذة <code>3×3</code>.</td><td>ممتاز لضجيج <code>s&amp;p</code> لأنه يتجاهل القيم المتطرفة (0 و 1).</td></tr>
+                <tr><td><code>msnp_gray_2 = filters.median(snp_gray, mp.footprint_rectangle([5, 5]))</code></td><td><code>skimage.filters</code> + <code>mp</code></td><td>يوسّع نافذة الوسيط إلى <code>5×5</code>.</td><td>يزيل ضجيجاً أكبر لكنه يبدأ بطمس التفاصيل.</td></tr>
+                <tr><td><code>msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></td><td><code>skimage.filters</code> + <code>mp</code></td><td>يطبّق وسيطاً بنافذة كبيرة <code>7×7</code>.</td><td>يزيل الضجيج لكن يمحو كثيراً من الميزات الدقيقة (Features).</td></tr>
               </tbody>
             </table>
           </div>
@@ -318,10 +324,15 @@ for prop in props:
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>label(binary, connectivity=1)</code></td><td><code>skimage.measure</code></td><td>تعطي كل كتلة متصلة رقماً صحيحاً فريداً (<code>1, 2, ...</code>) والخلفية <code>0</code>.</td><td><code>connectivity=1</code> (4 جيران)، <code>connectivity=2</code> (8 جيران — تقلل عدد الكتل المنفصلة).</td></tr>
-                <tr><td><code>label_4.max()</code></td><td><code>numpy.ndarray</code></td><td>تُرجع أعلى رقم معرف وهو يساوي عدد الكتل المكتشفة.</td><td>إذا كانت الصورة كلها سوداء يُرجع <code>0</code>.</td></tr>
-                <tr><td><code>regionprops(label_4)</code></td><td><code>skimage.measure</code></td><td>تحسب قائمة كائنات تحتوي على خصائص كل كتلة مرقمة.</td><td>من أهم خصائص <code>prop</code>: <code>centroid</code>، <code>label</code>، <code>area</code>، <code>bbox</code>.</td></tr>
-                <tr><td><code>ax.plot(x, y, "ro")</code></td><td><code>matplotlib</code></td><td>ترسم دائرة حمراء (<code>r</code> = red, <code>o</code> = circle) عند مركز كل كتلة.</td><td>يجب تمرير <code>(x, y)</code> أي <code>(col, row)</code> بعكس ترتيب <code>prop.centroid</code>.</td></tr>
+                <tr><td><code>label_4 = label(threshold_gray_snp, connectivity=1)</code></td><td><code>skimage.measure</code></td><td>ترقم الكتل المتصلة باتصالية 4 (أعلى/أسفل/يمين/يسار).</td><td><code>connectivity=1</code> تعني 4-connectivity (الخلفية <code>0</code> والكتل <code>1..N</code>).</td></tr>
+                <tr><td><code>print(f"Number of labels in 4 connectivity: {label_4.max()}")</code></td><td><code>Python</code> + <code>ndarray.max()</code></td><td>تطبع أكبر رقم معرف وهو يساوي عدد الكتل المكتشفة.</td><td>إذا كانت الصورة سوداء بالكامل يرجع <code>0</code>.</td></tr>
+                <tr><td><code>label_8 = label(threshold_gray_snp, connectivity=2)</code></td><td><code>skimage.measure</code></td><td>ترقم الكتل باتصالية 8 (تشمل الأقطار الأربعة أيضاً).</td><td><code>connectivity=2</code> تعني 8-connectivity وتدمج الكتل المتلامسة قطرياً.</td></tr>
+                <tr><td><code>print(f"Number of labels in 8 connectivity: {label_8.max()}")</code></td><td><code>Python</code> + <code>ndarray.max()</code></td><td>تطبع عدد الكتل المكتشفة بالاتصالية 8.</td><td>غالباً أقل من أو يساوي عدد كتل <code>label_4</code>.</td></tr>
+                <tr><td><code>props = regionprops(label_4)</code></td><td><code>skimage.measure</code></td><td>تستخرج قائمة كائنات تحتوي خصائص كل كتلة مرقمة.</td><td>من خصائص كل عنصر: <code>centroid</code>، <code>label</code>، <code>area</code>، <code>bbox</code>.</td></tr>
+                <tr><td><code>for prop in props:</code></td><td>حلقة <code>Python</code></td><td>تمر على كل كتلة مكتشفة لرسم مركزها ومعرّفها.</td><td>تتجاهل الخلفية (<code>0</code>) تلقائياً.</td></tr>
+                <tr><td><code>y, x = prop.centroid</code></td><td>خاصية <code>RegionProperties</code></td><td>تفك إحداثيات مركز الثقل بصيغة <code>(row, col)</code> أي <code>(y, x)</code>.</td><td>يجب الانتباه للترتيب حتى لا تنعكس الإحداثيات عند الرسم.</td></tr>
+                <tr><td><code>ax.plot(x, y, "ro", markersize=8)</code></td><td><code>matplotlib</code></td><td>ترسم دائرة حمراء (<code>r</code>=red, <code>o</code>=circle) عند مركز الكتلة.</td><td>تأخذ <code>(x, y)</code> أي العمود ثم الصف.</td></tr>
+                <tr><td><code>ax.text(x + 3, y, f"ID: {prop.label}", color="white")</code></td><td><code>matplotlib</code></td><td>تكتب رقم معرف الكتلة بجانب مركزها بـ 3 بكسلات.</td><td><code>prop.label</code> هو الرقم الصحيح المخصص للكتلة.</td></tr>
               </tbody>
             </table>
           </div>
@@ -368,9 +379,9 @@ close_1 = mp.closing(threshold_gray_snp, se_1)   # Dilation ثم Erosion</code><
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>mp.disk(r)</code></td><td><code>skimage.morphology</code></td><td>تنشئ عنصراً بنائياً دائرياً بنصف قطر <code>r</code> بكسل.</td><td>أشكال أخرى: <code>mp.footprint_rectangle</code>، <code>mp.diamond</code>.</td></tr>
-                <tr><td><code>mp.opening(img, se)</code></td><td><code>skimage.morphology</code></td><td>تطبّق <code>erosion</code> ثم <code>dilation</code> لإزالة النقاط الصغيرة المعزولة.</td><td>إذا كان الكائن أنحف من قطر <code>se</code>، يمحوه التآكل بالكامل!</td></tr>
-                <tr><td><code>mp.closing(img, se)</code></td><td><code>skimage.morphology</code></td><td>تطبّق <code>dilation</code> ثم <code>erosion</code> لوصل الفجوات وسد الثقوب الصغيرة.</td><td>تحافظ على الحجم العام للكائن وتغلق الانقطاعات في حوافه.</td></tr>
+                <tr><td><code>se_1 = mp.disk(1)</code>، <code>se_3 = mp.disk(3)</code>، <code>se_5 = mp.disk(5)</code></td><td><code>skimage.morphology</code></td><td>تنشئ 3 عناصر بنائية دائرية بأنصاف أقطار 1 و 3 و 5 بكسلات.</td><td>بدائل: <code>mp.footprint_rectangle</code>، <code>mp.diamond</code>.</td></tr>
+                <tr><td><code>open_1 = mp.opening(threshold_gray_snp, se_1)</code></td><td><code>skimage.morphology</code></td><td>تطبق <code>erosion</code> ثم <code>dilation</code> لإزالة النقاط المعزولة.</td><td>إذا كانت الحواف أنحف من القرص، تمحوها العملية بالكامل!</td></tr>
+                <tr><td><code>close_1 = mp.closing(threshold_gray_snp, se_1)</code></td><td><code>skimage.morphology</code></td><td>تطبق <code>dilation</code> ثم <code>erosion</code> لسد الفجوات الصغيرة.</td><td>تصل الانقطاعات في حدود الكائنات دون تغيير حجمها العام.</td></tr>
               </tbody>
             </table>
           </div>
@@ -410,7 +421,11 @@ label_8 = label(close_3, connectivity=2)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>mp.remove_small_holes(img, connectivity=2, max_size=1024)</code></td><td><code>skimage.morphology</code></td><td>تملأ أي ثقب أسود محاط بحدود بيضاء إذا كانت مساحته ≤ <code>max_size</code>.</td><td>الافتراضي <code>max_size=64</code> و <code>connectivity=1</code>؛ نظيرتها لإزالة النقاط البيضاء المعزولة هي <code>mp.remove_small_objects</code>.</td></tr>
+                <tr><td><code>holes_filled = mp.remove_small_holes(threshold_gray_snp, connectivity=2, max_size=1024)</code></td><td><code>skimage.morphology</code></td><td>تملأ أي ثقب أسود مغلق مساحته ≤ <code>1024</code> بكسل باتصالية 8.</td><td>الافتراضي <code>max_size=64</code> لم يكفِ لملء العملات؛ نظيرتها <code>remove_small_objects</code>.</td></tr>
+                <tr><td><code>open_3 = mp.opening(holes_filled, mp.disk(3))</code></td><td><code>skimage.morphology</code></td><td>تنظف الزوائد الخارجية بعد امتلاء العملات فلا تختفي هذه المرة.</td><td>تُبقي العملات الممتلئة وتحذف النقاط الصغيرة حولها.</td></tr>
+                <tr><td><code>close_3 = mp.closing(holes_filled, mp.disk(3))</code></td><td><code>skimage.morphology</code></td><td>تسد أي ثغرات متبقية في حواف العملات الممتلئة.</td><td>تعطي كائنات صلبة جاهزة لـ <code>BLOB Detection</code>.</td></tr>
+                <tr><td><code>label_4 = label(close_3, connectivity=1)</code></td><td><code>skimage.measure</code></td><td>تعيد ترقيم الكتل على الصورة النظيفة باتصالية 4.</td><td>أصبح عدد الكتل أقرب لعدد العملات الحقيقي.</td></tr>
+                <tr><td><code>label_8 = label(close_3, connectivity=2)</code></td><td><code>skimage.measure</code></td><td>تعيد ترقيم الكتل على <code>close_3</code> باتصالية 8.</td><td>تُدمج أي أجزاء متلامسة قطرياً.</td></tr>
               </tbody>
             </table>
           </div>

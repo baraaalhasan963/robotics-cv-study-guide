@@ -77,9 +77,15 @@ triangle_scaled  = transform.rescale(triangle_mask.astype(float), 1.4, order=0, 
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>draw.disk((50, 50), 31, shape=...)</code></td><td><code>skimage.draw</code></td><td>تُرجع إحداثيات الصفوف والأعمدة <code>(rr, cc)</code> لقرص ممتلئ مركزه <code>(50,50)</code> ونصف قطره <code>31</code>.</td><td>بديلها للمضلعات: <code>draw.polygon(r_coords, c_coords, shape=...)</code>.</td></tr>
-                <tr><td><code>transform.rotate(..., order=0, preserve_range=True)</code></td><td><code>skimage.transform</code></td><td>تدوّر القناع بزاوية 37° مع استيفاء الجار الأقرب (<code>order=0</code>) لعدم تشويه القيم الثنائية.</td><td><code>order=0</code> (Nearest-neighbor) ضروري للأقنعة؛ <code>order=1</code> (Bilinear) يخلق قيماً رمادية على الحواف.</td></tr>
-                <tr><td><code>transform.rescale(..., 1.4, anti_aliasing=False)</code></td><td><code>skimage.transform</code></td><td>تكبّر القناع بنسبة 1.4x دون تنعيم الحواف (<code>anti_aliasing=False</code>).</td><td>مقارنة نتيجتها بـ <code>&gt; 0.5</code> تعيدها لقناع <code>bool</code>.</td></tr>
+                <tr><td><code>from skimage import draw, transform</code></td><td><code>scikit-image</code></td><td>استيراد وحدتي رسم الأشكال الهندسية والتحويلات الهندسية.</td><td><code>draw</code> للأقراص والمضلعات، و<code>transform</code> للتدوير والتحجيم.</td></tr>
+                <tr><td><code>disk_mask = np.zeros((100, 100), dtype=bool)</code></td><td><code>numpy</code></td><td>تنشئ قناعاً فارغاً <code>100×100</code> بقيم منطقية <code>False</code>.</td><td>يمثل الخلفية قبل رسم الدائرة.</td></tr>
+                <tr><td><code>rr, cc = draw.disk((50, 50), 31, shape=disk_mask.shape)</code></td><td><code>skimage.draw</code></td><td>تُرجع إحداثيات الصفوف والأعمدة لقرص مركزه <code>(50,50)</code> ونصف قطره <code>31</code>.</td><td>معامل <code>shape</code> يمنع خروج الإحداثيات خارج حدود المصفوفة.</td></tr>
+                <tr><td><code>disk_mask[rr, cc] = True</code></td><td>فهرسة <code>NumPy</code></td><td>تلوّن بكسلات القرص بالقيمة <code>True</code>.</td><td>يصبح الكائن جاهزاً لحساب واصف الشكل.</td></tr>
+                <tr><td><code>triangle_mask = np.zeros_like(disk_mask)</code></td><td><code>numpy</code></td><td>تنشئ مصفوفة أصفار بنفس أبعاد ونوع <code>disk_mask</code>.</td><td>أسرع من إعادة كتابة <code>(100,100), dtype=bool</code>.</td></tr>
+                <tr><td><code>rr, cc = draw.polygon([15, 82, 82], [50, 18, 82], shape=...)</code></td><td><code>skimage.draw</code></td><td>تُرجع إحداثيات داخل مثلث رؤوسه الثلاثة محددة بالصفوف والأعمدة.</td><td>نفس الدالة تُستخدم لرسم المربع بتمرير 4 رؤوس.</td></tr>
+                <tr><td><code>triangle_mask[rr, cc] = True</code></td><td>فهرسة <code>NumPy</code></td><td>تملأ داخل المثلث بالقيمة <code>True</code>.</td><td>يكتمل القناع الثنائي للمثلث.</td></tr>
+                <tr><td><code>triangle_rotated = transform.rotate(..., angle=37, order=0, preserve_range=True) &gt; 0.5</code></td><td><code>skimage.transform</code></td><td>تدوّر القناع 37° مع استيفاء الجار الأقرب <code>order=0</code>.</td><td><code>order=0</code> يمنع ظهور قيم رمادية؛ <code>&gt; 0.5</code> يعيد النوع <code>bool</code>.</td></tr>
+                <tr><td><code>triangle_scaled = transform.rescale(..., 1.4, order=0, preserve_range=True, anti_aliasing=False) &gt; 0.5</code></td><td><code>skimage.transform</code></td><td>تكبّر القناع 1.4x مع إيقاف تنعيم الحواف <code>anti_aliasing=False</code>.</td><td>تحافظ على حواف ثنائية حادة لاختبار الثبات ضد الحجم.</td></tr>
               </tbody>
             </table>
           </div>
@@ -113,11 +119,17 @@ triangle_scaled  = transform.rescale(triangle_mask.astype(float), 1.4, order=0, 
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>measure.find_contours(mask.astype(float), 0.5)</code></td><td><code>skimage.measure</code></td><td>تستخرج جميع المنحنيات الحدودية عند مستوى العتبة <code>0.5</code>.</td><td>نأخذ <code>max(contours, key=len)</code> لاختيار المحيط الخارجي الرئيسي وتجاهل الثقوب الصغيرة.</td></tr>
-                <tr><td><code>np.vstack((contour, contour[0]))</code></td><td><code>numpy</code></td><td>تكرر أول نقطة في النهاية لضمان إغلاق المحيط تماماً.</td><td><code>np.diff</code> و <code>np.cumsum</code> تحسبان طول القوس التراكمي حول المحيط.</td></tr>
-                <tr><td><code>np.interp(positions, arc_length, ...)</code></td><td><code>numpy</code></td><td>تعيد أخذ <code>n_samples=128</code> نقطة بمسافات قوس متساوية عبر الاستيفاء الخطي.</td><td>تضمن أن جميع الأشكال (بغض النظر عن حجمها) تملك 128 عينة.</td></tr>
-                <tr><td><code>np.argwhere(mask).mean(axis=0)</code></td><td><code>numpy</code></td><td>تجد إحداثيات جميع البكسلات <code>True</code> ثم تحسب متوسطها (مركز الثقل).</td><td>تزيل الاعتماد على موقع الكائن في الصورة.</td></tr>
-                <tr><td><code>np.abs(np.fft.rfft(radial_signature))</code></td><td><code>numpy.fft</code></td><td>تحسب تحويل فورييه السريع للأعداد الحقيقية وتأخذ المطال فقط.</td><td><code>rfft</code> تتجاهل الترددات السالبة المكررة؛ <code>spectrum[0]</code> للتطبيع و<code>[1:n+1]</code> للواصف.</td></tr>
+                <tr><td><code>def centroid_fourier_descriptor(mask, n_samples=128, n_coefficients=32):</code></td><td>تعريف دالة <code>Python</code></td><td>تعرف دالة تأخذ قناعاً ثنائياً وترجع واصفاً مدمجاً من 32 معاملاً.</td><td><code>n_samples</code> عدد نقاط المحيط؛ <code>n_coefficients</code> طول المتجه.</td></tr>
+                <tr><td><code>contours = measure.find_contours(mask.astype(float), 0.5)</code></td><td><code>skimage.measure</code></td><td>تستخرج جميع المنحنيات الحدودية عند مستوى العتبة <code>0.5</code>.</td><td>تحوّل <code>mask</code> لـ <code>float</code> لأن الدالة تتطلب قيماً عشرية.</td></tr>
+                <tr><td><code>contour = max(contours, key=len)</code></td><td><code>Python built-in</code></td><td>تختار أطول منحنى حدودي وتتجاهل أي ثقوب أو نقاط ضجيج صغيرة.</td><td>يضمن وصف الحدود الخارجية الرئيسية للكائن.</td></tr>
+                <tr><td><code>contour = np.vstack((contour, contour[0]))</code></td><td><code>numpy</code></td><td>تكرر أول نقطة في النهاية لإغلاق المحيط تماماً.</td><td>إغلاق المسار ضروري لحساب طول القوس الكامل.</td></tr>
+                <tr><td><code>arc_length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(contour, axis=0), axis=1))]</code></td><td><code>numpy</code></td><td>تحسب المسافة التراكمية على طول المحيط بدءاً من <code>0</code>.</td><td><code>np.diff</code> الفروق بين النقاط، <code>norm</code> المسافة، <code>cumsum</code> التراكم.</td></tr>
+                <tr><td><code>positions = np.linspace(0, arc_length[-1], n_samples, endpoint=False)</code></td><td><code>numpy</code></td><td>تولّد 128 موضعاً متباعداً بانتظام على طول القوس.</td><td><code>endpoint=False</code> تمنع تكرار نقطة البداية في المحيط المغلق.</td></tr>
+                <tr><td><code>boundary = np.column_stack([np.interp(positions, arc_length, contour[:, axis]) for axis in (0, 1)])</code></td><td><code>numpy</code></td><td>تعيد استيفاء إحداثيات الصفوف والأعمدة عند الـ 128 موضعاً.</td><td>تنتج مصفوفة <code>(128, 2)</code> منتظمة التوزيع.</td></tr>
+                <tr><td><code>centroid = np.argwhere(mask).mean(axis=0)</code></td><td><code>numpy</code></td><td>تجد إحداثيات جميع البكسلات <code>True</code> ثم تحسب متوسطها (مركز الثقل).</td><td>تزيل الاعتماد على موقع الكائن (Translation invariance).</td></tr>
+                <tr><td><code>radial_signature = np.linalg.norm(boundary - centroid, axis=1)</code></td><td><code>numpy.linalg</code></td><td>تحسب المسافة الإقليدية لكل نقطة حدودية عن مركز الثقل.</td><td>تحول الشكل 2D إلى إشارة أحادية البعد 1D طولها 128.</td></tr>
+                <tr><td><code>spectrum = np.abs(np.fft.rfft(radial_signature))</code></td><td><code>numpy.fft</code></td><td>تحسب تحويل فورييه السريع وتأخذ المطال لإزالة الطور.</td><td>تحقق الثبات ضد الدوران ونقطة البداية.</td></tr>
+                <tr><td><code>return spectrum[1:n_coefficients + 1] / spectrum[0]</code></td><td>تقطيع وقسمة</td><td>تطبّع بالتردد الصفري (للحجم) وترجع أول 32 معاملاً منخفض التردد.</td><td>تحذف <code>spectrum[0]</code> لأنها تساوي 1 دائماً بعد القسمة.</td></tr>
               </tbody>
             </table>
           </div>
@@ -175,9 +187,14 @@ def gabor_descriptor(image):
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>gabor(image, frequency=..., theta=...)</code></td><td><code>skimage.filters</code></td><td>تطبق مرشح غابور وتعيد مصفوفتين: الجزء الحقيقي <code>real</code> والتخيلي <code>imaginary</code>.</td><td><code>frequency</code> (التردد المكاني بالدورات/بكسل)، <code>theta</code> (الاتجاه بالراديان).</td></tr>
-                <tr><td><code>np.hypot(real, imaginary)</code></td><td><code>numpy</code></td><td>تحسب المطال الكلي <code>sqrt(real² + imaginary²)</code> عند كل بكسل.</td><td>تكافئ <code>np.sqrt(real**2 + imaginary**2)</code> لكنها أكثر أماناً عددياً.</td></tr>
-                <tr><td><code>features.extend([mean, std])</code></td><td>قائمة Python</td><td>تضيف المتوسط والانحراف المعياري لاستجابة كل مرشح إلى متجه الميزات.</td><td>طول المتجه النهائي = <code>len(freq) × len(theta) × 2</code>.</td></tr>
+                <tr><td><code>gabor_frequencies = (0.08, 0.16, 0.24)</code></td><td><code>Python</code> tuple</td><td>تحدد الترددات المكانية الثلاثة لاختبار نعومة/خشونة النسيج.</td><td>قيمة أصغر للأنماط العريضة، وأكبر للأنماط الدقيقة.</td></tr>
+                <tr><td><code>gabor_orientations = (0, np.pi/4, np.pi/2, 3*np.pi/4)</code></td><td><code>Python</code> + <code>numpy</code></td><td>تحدد الاتجاهات الأربعة بالراديان (0°، 45°، 90°، 135°).</td><td>تغطي كافة الاتجاهات الأساسية للنسيج.</td></tr>
+                <tr><td><code>def gabor_descriptor(image):</code> &amp; <code>features = []</code></td><td><code>Python</code></td><td>تعرف دالة تلخص استجابة بنك غابور وتبدأ قائمة فارغة للميزات.</td><td>ستحوي 24 قيمة في النهاية.</td></tr>
+                <tr><td><code>for frequency in ...:</code> &amp; <code>for theta in ...:</code></td><td>حلقات متداخلة</td><td>تمر على كل زوج <code>(frequency, theta)</code> (3×4 = 12 مرشحاً).</td><td>كل مرشح يكشف تردداً واتجاهاً محدداً.</td></tr>
+                <tr><td><code>real, imaginary = gabor(image, frequency=frequency, theta=theta)</code></td><td><code>skimage.filters</code></td><td>تطبق مرشح غابور وتعيد الجزء الحقيقي <code>real</code> والتخيلي <code>imaginary</code>.</td><td>المرشح عبارة عن موجة جيبية مضروبة بغلاف غاوسي.</td></tr>
+                <tr><td><code>magnitude = np.hypot(real, imaginary)</code></td><td><code>numpy</code></td><td>تحسب المطال الكلي <code>sqrt(real² + imaginary²)</code> عند كل بكسل.</td><td>أكثر أماناً واستقراراً عددياً من التربيع اليدوي.</td></tr>
+                <tr><td><code>features.extend([magnitude.mean(), magnitude.std()])</code></td><td>قائمة <code>Python</code></td><td>تضيف المتوسط والانحراف المعياري لخريطة المطال إلى المتجه.</td><td>تختزل صورة 2D كاملة إلى رقمين لكل مرشح.</td></tr>
+                <tr><td><code>return np.asarray(features)</code></td><td><code>numpy</code></td><td>تحول القائمة النهائية إلى مصفوفة NumPy جاهزة لحساب المسافة.</td><td>طولها الكلي = <code>3 × 4 × 2 = 24</code>.</td></tr>
               </tbody>
             </table>
           </div>

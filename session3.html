@@ -76,10 +76,15 @@ image_ac_circle = active_contour(image, mask_circle, alpha=0.4, beta=0.6)</code>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>np.linspace(0, 2*np.pi, 400)</code></td><td><code>numpy</code></td><td>تولد 400 زاوية موزعة بانتظام من 0 إلى 2π لرسم محيط دائري.</td><td>يمكن استخدام <code>np.full</code> و <code>np.concatenate</code> لبناء محيط مستطيل كما في بداية الخلية.</td></tr>
-                <tr><td><code>np.array([r, c]).T</code></td><td><code>numpy</code></td><td>تدمج مصفوفة الصفوف والأعمدة وتنقلها (Transpose) لتصبح بالشكل <code>(N, 2)</code>.</td><td>الترتيب المطلوب في <code>active_contour</code> هو <code>(row, col)</code>، لكن عند الرسم بـ <code>plt.plot</code> نمرر <code>(:, 1)</code> ثم <code>(:, 0)</code>.</td></tr>
-                <tr><td><code>active_contour(image, mask, alpha, beta)</code></td><td><code>skimage.segmentation</code></td><td>تحرّك نقاط المحيط نحو الحواف وتعيد إحداثيات المحيط النهائي <code>(N, 2)</code>.</td><td><code>alpha</code>: طاقة الشد/الانكماش (زيادتها تشد المنحنى أسرع). <code>beta</code>: طاقة الصلابة (زيادتها تمنع الانحناءات الحادة).</td></tr>
-                <tr><td><code>polygon2mask(image.shape, coords)</code></td><td><code>skimage.draw</code></td><td>تحوّل إحداثيات المضلع إلى قناع ثنائي <code>(True/False)</code> بنفس أبعاد الصورة.</td><td>ضرورية فقط لعرض نتيجة <code>active_contour</code> كصورة ثنائية.</td></tr>
+                <tr><td><code>from skimage.segmentation import active_contour</code></td><td><code>skimage.segmentation</code></td><td>استيراد خوارزمية المحيط النشط (Snakes).</td><td>تأخذ صورة وإحداثيات أولية وتعيد إحداثيات المحيط النهائي.</td></tr>
+                <tr><td><code>from skimage.draw import polygon2mask</code></td><td><code>skimage.draw</code></td><td>استيراد دالة تحويل إحداثيات المضلع إلى قناع ثنائي.</td><td>ضرورية لعرض نتيجة <code>active_contour</code> كصورة أبيض وأسود.</td></tr>
+                <tr><td><code>mask = np.array([r, c]).T</code></td><td><code>numpy</code></td><td>تدمج مصفوفتي الصفوف والأعمدة وتنقلها للشكل <code>(N, 2)</code>.</td><td>الترتيب المطلوب هو <code>(row, col)</code>.</td></tr>
+                <tr><td><code>image_ac_d = active_contour(image, mask)</code></td><td><code>skimage.segmentation</code></td><td>تُرجع إحداثيات خط التقسيم بالمعاملات الافتراضية.</td><td>الافتراضي: <code>alpha=0.01, beta=0.1</code>.</td></tr>
+                <tr><td><code>image_ac_ab = active_contour(image, mask, alpha=1.3, beta=0.3)</code></td><td><code>skimage.segmentation</code></td><td>تضبط الشد <code>alpha</code> والصلابة <code>beta</code> لتسريع الانكماش وتنعيم المنحنى.</td><td>زيادة <code>alpha</code> تشد المحيط أسرع؛ زيادة <code>beta</code> تمنع الانحناءات الحادة.</td></tr>
+                <tr><td><code>s = np.linspace(0, 2 * np.pi, 400)</code></td><td><code>numpy</code></td><td>تولد 400 زاوية متباعدة بانتظام من 0 إلى 2π لرسم دائرة.</td><td>كلما زاد عدد النقاط زادت دقة تتبع الحواف.</td></tr>
+                <tr><td><code>r = 125 + 25 * np.sin(s)</code> &amp; <code>c = 205 + 25 * np.cos(s)</code></td><td><code>numpy</code></td><td>تحسبان إحداثيات الصفوف والأعمدة لدائرة مركزها (125,205) ونصف قطرها 25.</td><td>تحيط بعملة واحدة فقط من صورة <code>coins</code>.</td></tr>
+                <tr><td><code>mask_circle = np.array([r, c]).T</code></td><td><code>numpy</code></td><td>ترتب نقاط الدائرة في مصفوفة <code>(400, 2)</code>.</td><td>جاهزة للتمرير إلى <code>active_contour</code>.</td></tr>
+                <tr><td><code>image_ac_circle = active_contour(image, mask_circle, alpha=0.4, beta=0.6)</code></td><td><code>skimage.segmentation</code></td><td>تكشف محيط العملة الواحدة فقط داخل الدائرة الابتدائية.</td><td>بصلابة أعلى (<code>beta=0.6</code>) للحفاظ على استدارة العملة.</td></tr>
               </tbody>
             </table>
           </div>
@@ -130,9 +135,13 @@ segmented_log = watershed(elevation_log, markers=markers)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>markers = np.zeros(image.shape, dtype=int)</code></td><td><code>numpy</code></td><td>تنشئ خريطة بذور صحيحة (<code>0</code> = غير محدد، <code>1</code> = خلفية، <code>2</code> = كائن).</td><td>يمكن وضع عدة علامات مختلفة (<code>1, 2, 3...</code>) لفصل عدة كائنات متجاورة.</td></tr>
-                <tr><td><code>laplace(gaussian(image, sigma=3), ksize=5)</code></td><td><code>skimage.filters</code></td><td>تطبّق مرشح <strong>LoG</strong>: تنعيم الضجيج بـ Gaussian ثم استخراج الحواف بـ Laplace.</td><td><code>ksize</code> يحدد حجم نواة Laplace؛ يمكن استبدالها بـ <code>sobel(image)</code> أو <code>prewitt(image)</code>.</td></tr>
-                <tr><td><code>watershed(elevation_map, markers=markers)</code></td><td><code>skimage.segmentation</code></td><td>تغمر خريطة التضاريس انطلاقاً من البذور حتى تتشكل حدود التقسيم.</td><td>إذا لم تُمرر <code>markers</code> (<code>markers=None</code>) قد يحدث Over-segmentation شديد في كل قاع محلي.</td></tr>
+                <tr><td><code>markers = np.zeros(image.shape, dtype=int)</code></td><td><code>numpy</code></td><td>تنشئ خريطة بذور صحيحة (<code>0</code>=غير محدد).</td><td>يجب أن تكون <code>dtype=int</code> لتحديد أرقام الفئات.</td></tr>
+                <tr><td><code>markers[image &lt; 0.2] = 1</code></td><td>فهرسة منطقية <code>NumPy</code></td><td>تعلّم البكسلات الداكنة جداً كبذور للخلفية (<code>1</code>).</td><td>مناطق تبدأ منها الخوارزمية بالغمر.</td></tr>
+                <tr><td><code>markers[image &gt; 0.8] = 2</code></td><td>فهرسة منطقية <code>NumPy</code></td><td>تعلّم البكسلات الساطعة كبذور للكائنات (<code>2</code>).</td><td>البكسلات بين 0.2 و 0.8 تبقى <code>0</code> لتُفصل لاحقاً.</td></tr>
+                <tr><td><code>elevation_raw = laplace(image)</code></td><td><code>skimage.filters</code></td><td>تحسب خريطة التضاريس بالمشتق الثاني مباشرة (حساس للضجيج).</td><td>تولّد قيعاناً محلية كثيرة تؤدي لـ Over-segmentation.</td></tr>
+                <tr><td><code>segmented_raw = watershed(elevation_raw, markers=markers)</code></td><td><code>skimage.segmentation</code></td><td>تغمر الخريطة الخام انطلاقاً من البذور (نتيجة مقطّعة).</td><td>تظهر أثر الضجيج بوضوح في التقسيم.</td></tr>
+                <tr><td><code>elevation_log = laplace(gaussian(image, sigma=3), ksize=5)</code></td><td><code>skimage.filters</code></td><td>تطبّق مرشح <strong>LoG</strong>: تنعيم بـ Gaussian أولاً ثم Laplace.</td><td>تزيل الضجيج قبل حساب المشتق الثاني.</td></tr>
+                <tr><td><code>segmented_log = watershed(elevation_log, markers=markers)</code></td><td><code>skimage.segmentation</code></td><td>تغمر خريطة LoG النظيفة فتنتج تقسيماً دقيقاً للعملات.</td><td>يمكن استبدال LoG بـ <code>sobel(image)</code>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -187,9 +196,13 @@ segmented_image = img * mask_binary[:, :, np.newaxis]</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>bgdModel / fgdModel = np.zeros((1, 65), np.float64)</code></td><td><code>numpy</code> (مطلوبة لـ <code>cv2.grabCut</code>)</td><td>مصفوفتان داخليتان تخزن فيهما OpenCV معاملات نموذج الخلط الغاوسي (GMM).</td><td>يجب أن يكون حجمهما دائماً <code>(1, 65)</code> ونوعهما <code>float64</code>.</td></tr>
-                <tr><td><code>cv2.grabCut(..., iterCount=5, mode=...)</code></td><td><code>cv2</code> (OpenCV)</td><td>تشغّل خوارزمية Graph Cut لـ 5 دورات لتحسين فصل المقدمة عن الخلفية.</td><td><code>mode</code>: <code>cv2.GC_INIT_WITH_RECT</code> (التهيئة بمستطيل) أو <code>cv2.GC_INIT_WITH_MASK</code> (التهيئة بقناع مرسوم يدوياً).</td></tr>
-                <tr><td><code>np.where((mask==2)|(mask==0), 0, 1)</code></td><td><code>numpy</code></td><td>تحوّل قيم القناع الأربعة (0,1,2,3) إلى قناع ثنائي (0 للخلفية، 1 للمقدمة).</td><td><code>mask_binary[:, :, np.newaxis]</code> تضيف بعد القنوات ليتم الضرب بـ <code>img</code> (3 قنوات).</td></tr>
+                <tr><td><code>mask = np.zeros(img.shape[:2], np.uint8)</code></td><td><code>numpy</code></td><td>تنشئ قناعاً ثنائي الأبعاد لتخزين حالة كل بكسل (0,1,2,3).</td><td>نستخدم <code>img.shape[:2]</code> لأخذ الارتفاع والعرض دون القنوات.</td></tr>
+                <tr><td><code>bgdModel = np.zeros((1, 65), np.float64)</code> &amp; <code>fgdModel = ...</code></td><td><code>numpy</code> (لـ <code>GrabCut</code>)</td><td>مصفوفتان داخليتان مؤقتتان تحفظان معاملات نماذج الألوان (GMM).</td><td>يجب أن يكون حجمهما دائماً <code>(1, 65)</code> ونوعهما <code>float64</code>.</td></tr>
+                <tr><td><code>height, width = img.shape[:2]</code></td><td><code>ndarray.shape</code></td><td>تستخرج ارتفاع وعرض الصورة لحساب المستطيل نسبياً.</td><td>تجنّب كتابة أرقام ثابتة لا تناسب صوراً بأحجام أخرى.</td></tr>
+                <tr><td><code>rect = (int(width*0.15), int(height*0.15), int(width*0.85), int(height*0.85))</code></td><td><code>Python</code> tuple</td><td>تعرف مستطيل الاختيار <code>(x, y, w, h)</code> حول الكائن.</td><td>كل ما خارج هذا المستطيل يُعتبر خلفية مؤكدة.</td></tr>
+                <tr><td><code>cv2.grabCut(img, mask, rect, bgdModel, fgdModel, iterCount=5, mode=cv2.GC_INIT_WITH_RECT)</code></td><td><code>cv2</code> (OpenCV)</td><td>تشغّل خوارزمية Graph Cut لـ 5 دورات تحسين متتالية.</td><td><code>GC_INIT_WITH_RECT</code> للتهيئة بمستطيل، أو <code>GC_INIT_WITH_MASK</code> لقناع يدوي.</td></tr>
+                <tr><td><code>mask_binary = np.where((mask == 2) | (mask == 0), 0, 1).astype('uint8')</code></td><td><code>numpy</code></td><td>تحوّل قيم الخلفية (<code>0</code> و<code>2</code>) إلى <code>0</code> والمقدمة (<code>1</code> و<code>3</code>) إلى <code>1</code>.</td><td><code>.astype('uint8')</code> لتطابق نوع بكسلات الصورة.</td></tr>
+                <tr><td><code>segmented_image = img * mask_binary[:, :, np.newaxis]</code></td><td><code>NumPy</code> broadcasting</td><td>تضرب القناع في القنوات الثلاث لعزل الكائن وتصفير الخلفية.</td><td><code>np.newaxis</code> تضيف بُعداً ثالثاً <code>(H, W, 1)</code>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -220,8 +233,9 @@ segmented_with_boundaries = mark_boundaries(img, segments)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>slic(img, n_segments=250, compactness=10, start_label=1)</code></td><td><code>skimage.segmentation</code></td><td>تجمّع البكسلات في رقع متجانسة باستخدام K-means في فضاء <code>CIE LAB</code>.</td><td><code>n_segments</code> (عدد الرقع التقريبي)، <code>compactness</code> (وزن المسافة المكانية مقابل اللون)، <code>start_label=0</code> أو <code>1</code>.</td></tr>
-                <tr><td><code>mark_boundaries(img, segments)</code></td><td><code>skimage.segmentation</code></td><td>ترسم خطوط الحدود بين الرقع فوق الصورة الأصلية.</td><td>يمكن تمرير <code>color=(1, 0, 0)</code> لتغيير لون الحدود.</td></tr>
+                <tr><td><code>from skimage.segmentation import slic, mark_boundaries</code></td><td><code>skimage.segmentation</code></td><td>استيراد خوارزمية SLIC ودالة رسم حدود الرقع.</td><td>متوفرة مباشرة في وحدة <code>segmentation</code>.</td></tr>
+                <tr><td><code>segments = slic(img, n_segments=250, compactness=10, start_label=1)</code></td><td><code>skimage.segmentation</code></td><td>تجمّع البكسلات في ~250 رقعة متجانسة داخل فضاء <code>CIE LAB</code>.</td><td><code>compactness</code> يوازن بين القرب اللوني والمكاني؛ <code>start_label</code> يحدد أول رقم.</td></tr>
+                <tr><td><code>segmented_with_boundaries = mark_boundaries(img, segments)</code></td><td><code>skimage.segmentation</code></td><td>ترسم خطوط الحدود بين الرقع فوق الصورة الأصلية.</td><td>يمكن تمرير <code>color=(1, 0, 0)</code> لتغيير لون الحدود.</td></tr>
               </tbody>
             </table>
           </div>
@@ -268,9 +282,13 @@ object_img = saliency_map &gt; th</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>np.mean(lab_img, axis=(0, 1))</code></td><td><code>numpy</code></td><td>تحسب متوسط كل قناة من قنوات <code>(L, A, B)</code> على طول الصفوف والأعمدة.</td><td>النتيجة متجه من 3 قيم <code>(3,)</code> يمثل اللون المتوسط العام للصورة.</td></tr>
-                <tr><td><code>np.linalg.norm(..., axis=-1)</code></td><td><code>numpy.linalg</code></td><td>تحسب المسافة الإقليدية (L2 Norm) عبر محور القنوات الأخير <code>axis=-1</code>.</td><td>النتيجة خريطة 2D <code>(H, W)</code> كلما كبرت قيمتها زاد بروز البكسل.</td></tr>
-                <tr><td><code>(x - x.min()) / (x.max() - x.min())</code></td><td>تطبيع Min-Max</td><td>تُعيد قياس الخريطة لتصبح بين <code>0.0</code> و <code>1.0</code>.</td><td>تضمن ثبات العتبة بغض النظر عن شدة الألوان المطلقة.</td></tr>
+                <tr><td><code>lab_img = color.rgb2lab(img)</code></td><td><code>skimage.color</code></td><td>تحوّل الصورة إلى فضاء CIELAB المتجانس إدراكياً.</td><td>أساس حساب الفروق اللونية كما تراها العين.</td></tr>
+                <tr><td><code>mean_lab = np.mean(lab_img, axis=(0, 1))</code></td><td><code>numpy</code></td><td>تحسب متوسط كل قناة من قنوات <code>(L, A, B)</code> على طول الصفوف والأعمدة.</td><td>النتيجة متجه من 3 قيم <code>(3,)</code> يمثل اللون المتوسط العام للصورة.</td></tr>
+                <tr><td><code>smoothed_lab = gaussian(lab_img, sigma=5)</code></td><td><code>skimage.filters</code></td><td>تنعّم الصورة لقمع الضجيج والنسيج الدقيق وإبراز الكتل الكبيرة.</td><td>زيادة <code>sigma</code> تدمج تفاصيل أكثر في الخلفية.</td></tr>
+                <tr><td><code>saliency_map = np.linalg.norm(smoothed_lab - mean_lab, axis=-1)</code></td><td><code>numpy.linalg</code></td><td>تحسب المسافة الإقليدية (L2 Norm) عبر محور القنوات الأخير <code>axis=-1</code>.</td><td>النتيجة خريطة 2D <code>(H, W)</code> كلما كبرت قيمتها زاد بروز البكسل.</td></tr>
+                <tr><td><code>saliency_map = (saliency_map - min) / (max - min)</code></td><td>تطبيع Min-Max</td><td>تُعيد قياس الخريطة لتصبح بين <code>0.0</code> و <code>1.0</code>.</td><td>تضمن ثبات العتبة بغض النظر عن شدة الألوان المطلقة.</td></tr>
+                <tr><td><code>th = 2 * saliency_map.mean()</code></td><td><code>ndarray.mean()</code></td><td>تحسب العتبة كضعف متوسط خريطة البروز.</td><td>عتبة تكيفية تتغير حسب كل صورة.</td></tr>
+                <tr><td><code>object_img = saliency_map &gt; th</code></td><td>مقارنة <code>NumPy</code></td><td>تعزل البكسلات الأبرز من العتبة في قناع ثنائي <code>bool</code>.</td><td><code>True</code> للكائن البارز و<code>False</code> للخلفية.</td></tr>
               </tbody>
             </table>
           </div>

@@ -113,11 +113,14 @@ plt.imshow(image)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>from skimage import io, util, ...</code></td><td>حزمة <code>scikit-image</code></td><td>استيراد الوحدات الفرعية لمعالجة الصور.</td><td><code>io</code> (قراءة/حفظ)، <code>util</code> (تحويل الأنواع)، <code>color</code> (الفضاءات اللونية)، <code>exposure</code> (التباين والـ Histogram)، <code>filters</code> (المرشحات)، <code>data</code> (صور جاهزة).</td></tr>
-                <tr><td><code>data.astronaut()</code></td><td><code>skimage.data</code></td><td>تُرجع مصفوفة NumPy لصورة رائدة الفضاء الجاهزة.</td><td>صور أخرى شائعة في المقرر: <code>data.coins()</code> (رمادية)، <code>data.rocket()</code>، <code>data.brick()</code>، <code>data.grass()</code>، <code>data.gravel()</code>.</td></tr>
-                <tr><td><code>image.shape</code> &amp; <code>image.dtype</code></td><td>خصائص <code>numpy.ndarray</code></td><td>تطبع أبعاد المصفوفة ونوع بيانات كل بكسل.</td><td>للملون: <code>(H, W, 3)</code>؛ للرمادي: <code>(H, W)</code>. الأنواع: <code>uint8</code> [0..255] أو <code>float32/float64</code> [0..1].</td></tr>
-                <tr><td><code>plt.axis("off")</code></td><td><code>matplotlib.pyplot</code></td><td>تُخفي محاور الأرقام حول الصورة عند العرض.</td><td><code>"on"</code> (إظهار المحاور)، <code>"off"</code> (إخفاؤها).</td></tr>
-                <tr><td><code>plt.imshow(image)</code></td><td><code>matplotlib.pyplot</code></td><td>تعرض المصفوفة كصورة في المخرجات.</td><td>للصور الرمادية يجب تمرير <code>cmap="gray"</code> وإلا ستُعرض بألوان زائفة (Viridis). بديلها القديم <code>io.imshow</code> مهمل (deprecated).</td></tr>
+                <tr><td><code>from skimage import io, util, color, exposure, filters, data</code></td><td><code>scikit-image</code></td><td>استيراد الوحدات الفرعية لمعالجة الصور.</td><td><code>io</code> (قراءة/حفظ)، <code>util</code> (أنواع)، <code>color</code> (ألوان)، <code>exposure</code> (تباين/Histogram)، <code>filters</code> (مرشحات)، <code>data</code> (صور).</td></tr>
+                <tr><td><code>import numpy as np</code></td><td>مكتبة <code>NumPy</code></td><td>استيراد مكتبة المصفوفات العلمية بالاسم المختصر <code>np</code>.</td><td>ضرورية لأن كل صورة في Python تُخزَّن كمصفوفة <code>ndarray</code>.</td></tr>
+                <tr><td><code>import matplotlib.pyplot as plt</code></td><td><code>matplotlib</code></td><td>استيراد واجهة الرسم والعرض بالاسم المختصر <code>plt</code>.</td><td>تُستخدم لعرض الصور (<code>imshow</code>) والمخططات (<code>plot</code>).</td></tr>
+                <tr><td><code>image = data.astronaut()</code></td><td><code>skimage.data</code></td><td>تُرجع مصفوفة NumPy لصورة رائدة الفضاء الجاهزة.</td><td>بدائل شائعة: <code>data.coins()</code>، <code>data.rocket()</code>، <code>data.brick()</code>.</td></tr>
+                <tr><td><code>print("The dimensions...", image.shape)</code></td><td><code>Python</code> + <code>ndarray.shape</code></td><td>تطبع أبعاد الصورة <code>(512, 512, 3)</code>.</td><td>للملون <code>(H, W, 3)</code>؛ للرمادي <code>(H, W)</code>.</td></tr>
+                <tr><td><code>print("The data type...", image.dtype)</code></td><td><code>Python</code> + <code>ndarray.dtype</code></td><td>تطبع نوع بيانات كل بكسل (<code>uint8</code>).</td><td><code>uint8</code> [0..255] أو <code>float32/float64</code> [0..1].</td></tr>
+                <tr><td><code>plt.axis("off")</code></td><td><code>matplotlib.pyplot</code></td><td>تُخفي محاور الأرقام حول الصورة.</td><td><code>"on"</code> (إظهار المحاور)، <code>"off"</code> (إخفاؤها).</td></tr>
+                <tr><td><code>plt.imshow(image)</code></td><td><code>matplotlib.pyplot</code></td><td>تعرض المصفوفة كصورة.</td><td>للصور الرمادية يجب تمرير <code>cmap="gray"</code>؛ بديلها <code>io.imshow</code> مهمل.</td></tr>
               </tbody>
             </table>
           </div>
@@ -158,10 +161,13 @@ img_blue[:, :, 2] = np.clip(img_blue[:, :, 2] - 0.5, 0, 1) # Blue = index 2</cod
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>util.img_as_float(image)</code></td><td><code>skimage.util</code></td><td>تحول القيم من <code>uint8</code> [0..255] إلى <code>float64</code> [0.0..1.0].</td><td>بدائلها: <code>util.img_as_float32</code> (للتوافق مع <code>cv2.cvtColor</code>) و <code>util.img_as_ubyte</code> (للرجوع إلى <code>uint8</code>).</td></tr>
-                <tr><td><code>np.clip(arr, 0, 1)</code></td><td><code>numpy</code></td><td>تقص أي قيمة أقل من <code>0</code> إلى <code>0</code> وأكبر من <code>1</code> إلى <code>1</code>.</td><td>في فضاء <code>LAB</code> نستخدم <code>np.clip(..., -100, 100)</code> لأن مجال الإضاءة <code>L</code> يختلف عن <code>[0, 1]</code>.</td></tr>
-                <tr><td><code>np.copy(image_flt)</code></td><td><code>numpy</code></td><td>تنشئ نسخة مستقلة تماماً في الذاكرة.</td><td>بدونها: الإسناد المباشر ينسخ المرجع فقط فيتعدل الأصل!</td></tr>
-                <tr><td><code>img_red[:, :, 0]</code></td><td>فهرسة <code>NumPy</code></td><td>تختار كل الصفوف <code>:</code> وكل الأعمدة <code>:</code> في القناة <code>0</code>.</td><td>في RGB: <code>0</code>=أحمر، <code>1</code>=أخضر، <code>2</code>=أزرق. في OpenCV (BGR): <code>0</code>=أزرق و<code>2</code>=أحمر!</td></tr>
+                <tr><td><code>image_flt = util.img_as_float(image)</code></td><td><code>skimage.util</code></td><td>تحوّل القيم من <code>uint8</code> [0..255] إلى <code>float64</code> [0.0..1.0].</td><td>بدائلها: <code>img_as_float32</code> (لـ <code>cv2.cvtColor</code>) و<code>img_as_ubyte</code> (للرجوع لـ <code>uint8</code>).</td></tr>
+                <tr><td><code>img_brighter = np.clip(image_flt + 0.5, 0, 1)</code></td><td><code>numpy</code></td><td>تزيد سطوع كل القنوات بمقدار <code>0.5</code> وتقص أي قيمة فوق <code>1</code>.</td><td>بدون <code>clip</code> تصبح قيمة <code>0.9 + 0.5 = 1.4</code> خارج النطاق.</td></tr>
+                <tr><td><code>img_darker = np.clip(image_flt - 0.5, 0, 1)</code></td><td><code>numpy</code></td><td>تخفض السطوع بمقدار <code>0.5</code> وتقص أي قيمة سالبة إلى <code>0</code>.</td><td>تمنع القيم السالبة من تشويه العرض.</td></tr>
+                <tr><td><code>img_red = np.copy(image_flt)</code></td><td><code>numpy</code></td><td>تنشئ نسخة مستقلة في الذاكرة لتعديل الأحمر دون المساس بالأصل.</td><td>الإسناد المباشر <code>img_red = image_flt</code> ينسخ المرجع فقط!</td></tr>
+                <tr><td><code>img_red[:, :, 0] = np.clip(img_red[:, :, 0] + 0.5, 0, 1)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تزيد القناة الحمراء (<code>0</code>) لكل البكسلات وتقصها بين 0 و 1.</td><td>في RGB: <code>0</code>=أحمر، <code>1</code>=أخضر، <code>2</code>=أزرق.</td></tr>
+                <tr><td><code>img_blue = np.copy(image_flt)</code></td><td><code>numpy</code></td><td>تنشئ نسخة مستقلة ثانية لتعديل القناة الزرقاء.</td><td>تفصل التعديلات عن <code>image_flt</code> و<code>img_red</code>.</td></tr>
+                <tr><td><code>img_blue[:, :, 2] = np.clip(img_blue[:, :, 2] - 0.5, 0, 1)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تنقص القناة الزرقاء (<code>2</code>) بمقدار <code>0.5</code> وتقص القيم السالبة.</td><td>في OpenCV (BGR) تكون القناة الزرقاء عند <code>0</code>!</td></tr>
               </tbody>
             </table>
           </div>
@@ -212,9 +218,12 @@ image_hsv_rgb = color.hsv2rgb(image_hsv)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>color.rgb2hsv(image_flt)</code></td><td><code>skimage.color</code></td><td>تحول الصورة من RGB إلى HSV (الصبغة، الإشباع، السطوع).</td><td>نظيرها لـ LAB هو <code>color.rgb2lab</code>، وللرمادي <code>color.rgb2gray</code>.</td></tr>
-                <tr><td><code>image_hsv[64:384, 64:384, 1]</code></td><td>تقطيع <code>NumPy</code></td><td>تحدد شريحة مستطيلة من الصف 64 إلى 383 ومن العمود 64 إلى 383 في القناة <code>1</code> (الإشباع S).</td><td><code>:</code> تعني كل العناصر، بينما <code>a:b</code> تعني من <code>a</code> إلى <code>b-1</code>.</td></tr>
-                <tr><td><code>color.hsv2rgb(image_hsv)</code></td><td><code>skimage.color</code></td><td>تعيد الصورة إلى RGB لأن <code>plt.imshow</code> لا تفهم HSV مباشرة.</td><td>لـ LAB نستخدم <code>color.lab2rgb</code>.</td></tr>
+                <tr><td><code>image_hsv = color.rgb2hsv(image_flt)</code></td><td><code>skimage.color</code></td><td>تحول الصورة من RGB إلى HSV (صبغة، إشباع، سطوع).</td><td>تعيد مصفوفة <code>float64</code> في المجال <code>[0, 1]</code>.</td></tr>
+                <tr><td><code>image_hsv[:, :, 2] = np.clip(image_hsv[:, :, 2] + 0.3, 0, 1)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تزيد قناة السطوع <code>V</code> (الفهرس 2) بمقدار 0.3 مع القص.</td><td><code>0</code>=Hue، <code>1</code>=Saturation، <code>2</code>=Value.</td></tr>
+                <tr><td><code>image_hsv_rgb = color.hsv2rgb(image_hsv)</code></td><td><code>skimage.color</code></td><td>تعيد الصورة من HSV إلى RGB لأن Matplotlib تعرض RGB/RGBA فقط.</td><td>عرض <code>image_hsv</code> مباشرة يشوّه الألوان.</td></tr>
+                <tr><td><code>image_hsv = color.rgb2hsv(image_flt)</code></td><td><code>skimage.color</code></td><td>تعيد تحميل نسخة HSV نظيفة قبل تجربة المستطيل.</td><td>إعادة التعيين تلغي زيادة السطوع السابقة.</td></tr>
+                <tr><td><code>image_hsv[64:384, 64:384, 1] = np.clip(... - 0.9, 0, 1)</code></td><td>تقطيع <code>NumPy</code></td><td>تخفض الإشباع <code>S</code> (الفهرس 1) داخل المربع من 64 إلى 383.</td><td><code>a:b</code> تعني من <code>a</code> إلى <code>b-1</code>؛ <code>:</code> تعني كل العناصر.</td></tr>
+                <tr><td><code>image_hsv_rgb = color.hsv2rgb(image_hsv)</code></td><td><code>skimage.color</code></td><td>تحول النتيجة لـ RGB لعرض المربع الباهت/الرمادي.</td><td>تُظهر بوضوح أثر إزالة الإشباع اللوني.</td></tr>
               </tbody>
             </table>
           </div>
@@ -263,9 +272,12 @@ plt.axis("off")</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>color.rgb2lab(image_flt)</code></td><td><code>skimage.color</code></td><td>تحول الصورة من RGB [0..1] إلى فضاء CIE LAB الإدراكي.</td><td>تتطلب مصفوفة عشرية في [0, 1] أو uint8.</td></tr>
-                <tr><td><code>np.clip(..., -100, 100)</code></td><td><code>numpy</code></td><td>تقص القيم ضمن النطاق <code>[-100, 100]</code> المناسب لقنوات LAB.</td><td>بعكس <code>RGB</code> و<code>HSV</code> التي تقع في <code>[0, 1]</code>.</td></tr>
-                <tr><td><code>color.lab2rgb(image_lab)</code></td><td><code>skimage.color</code></td><td>تعيد الصورة إلى RGB لعرضها في <code>plt.imshow</code>.</td><td>قد تقص القيم الخارجة عن الطيف اللوني تلقائياً.</td></tr>
+                <tr><td><code>image_lab = color.rgb2lab(image_flt)</code></td><td><code>skimage.color</code></td><td>تحول الصورة من RGB [0..1] إلى فضاء CIE LAB الإدراكي.</td><td>تتطلب مصفوفة عشرية في [0, 1] أو uint8.</td></tr>
+                <tr><td><code>image_lab[:, :, 0] = np.clip(image_lab[:, :, 0] + 56, -100, 100)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تزيد قناة الإضاءة <code>L</code> (0) بمقدار 56 وتقصها ضمن <code>[-100, 100]</code>.</td><td>بعكس RGB/HSV، مجال LAB ليس <code>[0, 1]</code>.</td></tr>
+                <tr><td><code>image_lab[:, :, 1] = np.clip(image_lab[:, :, 1] + 56, -100, 100)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تزيد قناة <code>A</code> (1) فتدفع الصورة نحو الأحمر/الأرجواني.</td><td>القيم السالبة في <code>A</code> تدفع نحو الأخضر.</td></tr>
+                <tr><td><code>image_lab[:, :, 2] = np.clip(image_lab[:, :, 2] + 56, -100, 100)</code></td><td><code>NumPy</code> + <code>clip</code></td><td>تزيد قناة <code>B</code> (2) فتدفع الصورة نحو الأصفر.</td><td>القيم السالبة في <code>B</code> تدفع نحو الأزرق.</td></tr>
+                <tr><td><code>image_lab_rgb = color.lab2rgb(image_lab)</code></td><td><code>skimage.color</code></td><td>تعيد الصورة من LAB إلى RGB لعرضها.</td><td>قد تقص القيم الخارجة عن الطيف اللوني تلقائياً.</td></tr>
+                <tr><td><code>plt.imshow(image_lab_rgb)</code> &amp; <code>plt.axis("off")</code></td><td><code>matplotlib.pyplot</code></td><td>تعرض الصورة المعدلة دون محاور أرقام.</td><td>تأكّد من استخدام النسخة المحولة لـ RGB.</td></tr>
               </tbody>
             </table>
           </div>
@@ -398,8 +410,9 @@ img_gauss_opencv_xy = cv2.GaussianBlur(image_flt, (5, 7), sigmaX=1.8, sigmaY=2.8
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>filters.gaussian(image_flt, 1.8)</code></td><td><code>skimage.filters</code></td><td>تطبق تنعيم Gaussian بانحراف معياري <code>sigma=1.8</code>.</td><td>حجم النواة يُحسب تلقائياً؛ يمكن تمرير <code>channel_axis=-1</code> للصور الملونة عند الحاجة.</td></tr>
-                <tr><td><code>cv2.GaussianBlur(img, ksize, sigmaX)</code></td><td><code>cv2</code> (OpenCV)</td><td>تطبق تنعيم Gaussian مع تحكم يدوي بحجم النواة <code>ksize</code>.</td><td><code>ksize</code> يجب أن يكون أعداداً فردية موجبة مثل <code>(5,5)</code> أو <code>(5,7)</code>، أو <code>(0,0)</code> ليُحسب تلقائياً من <code>sigmaX</code> و <code>sigmaY</code>.</td></tr>
+                <tr><td><code>img_gauss_scikit = filters.gaussian(image_flt, 1.8)</code></td><td><code>skimage.filters</code></td><td>تطبق تنعيم Gaussian بانحراف معياري <code>sigma=1.8</code>.</td><td>حجم النواة يُحسب تلقائياً؛ يمكن تمرير <code>channel_axis=-1</code> للصور الملونة.</td></tr>
+                <tr><td><code>img_gauss_opencv = cv2.GaussianBlur(image_flt, (5, 5), 1.8)</code></td><td><code>cv2</code> (OpenCV)</td><td>تطبق تنعيم Gaussian بنواة مربعة <code>5×5</code> و<code>sigma=1.8</code>.</td><td>أبعاد النواة فردية موجبة، أو <code>(0,0)</code> للحساب التلقائي مثل skimage.</td></tr>
+                <tr><td><code>img_gauss_opencv_xy = cv2.GaussianBlur(image_flt, (5, 7), sigmaX=1.8, sigmaY=2.8)</code></td><td><code>cv2</code> (OpenCV)</td><td>تطبق تنعيم Gaussian بنواة غير مربعة <code>(5,7)</code> وانحرافين مختلفين.</td><td><code>sigmaX</code> للتنعيم الأفقي و<code>sigmaY</code> للعمودي.</td></tr>
               </tbody>
             </table>
           </div>
@@ -447,10 +460,13 @@ for i in range(3):
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>np.zeros([3, 256])</code></td><td><code>numpy</code></td><td>تنشئ مصفوفة أصفار لحفظ توزيع 256 شدة لونية لكل قناة من القنوات الـ 3.</td><td>النوع الافتراضي <code>float64</code>؛ يمكن تغييره بـ <code>dtype=int</code>.</td></tr>
-                <tr><td><code>exposure.histogram(image[:, :, i])</code></td><td><code>skimage.exposure</code></td><td>تحسب تكرار القيم في مصفوفة 2D وتعيد <code>(counts, bin_centers)</code>.</td><td>نستخدم <code>hist, _</code> لتجاهل مراكز الصناديق لأننا نعرفها [0..255]. للصور العشرية تتطلب تحديد <code>nbins</code>.</td></tr>
-                <tr><td><code>cv2.calcHist([image], [i], None, [256], [0, 256])</code></td><td><code>cv2</code> (OpenCV)</td><td>تحسب الـ Histogram بإعطاء قائمة الصور، القناة، القناع، عدد الـ Bins، والنطاق.</td><td>تُرجع مصفوفة <code>(256, 1)</code>؛ إذا أردنا حساب منطقة محددة نمرر قناعاً ثنائياً بدل <code>None</code>.</td></tr>
-                <tr><td><code>hist.ravel()</code></td><td><code>numpy.ndarray</code></td><td>تسطّح المصفوفة من <code>(256, 1)</code> إلى <code>(256,)</code> لتخزينها في صف واحد.</td><td>بديلها <code>hist.flatten()</code> (تنشئ نسخة جديدة دائماً).</td></tr>
+                <tr><td><code>hist_scikit = np.zeros([3, 256])</code></td><td><code>numpy</code></td><td>تنشئ مصفوفة أصفار لحفظ 256 قيمة لكل قناة من القنوات الـ 3.</td><td>النوع الافتراضي <code>float64</code>؛ يمكن تغييره بـ <code>dtype=int</code>.</td></tr>
+                <tr><td><code>for i in range(3):</code></td><td>حلقة <code>Python</code></td><td>تمر على القنوات الثلاث <code>0, 1, 2</code> (R, G, B) بالتتابع.</td><td>لأن <code>exposure.histogram</code> و<code>calcHist</code> تحسبان قناة واحدة في كل مرة.</td></tr>
+                <tr><td><code>hist, _ = exposure.histogram(image[:, :, i])</code></td><td><code>skimage.exposure</code></td><td>تحسب تكرار القيم في القناة <code>i</code> وتفك <code>(counts, bin_centers)</code>.</td><td><code>_</code> تتجاهل مراكز الصناديق؛ للصور العشرية يلزم تحديد <code>nbins</code>.</td></tr>
+                <tr><td><code>hist_scikit[i] = hist</code></td><td><code>NumPy</code> indexing</td><td>تخزن متجه تكرارات القناة <code>i</code> في الصف <code>i</code>.</td><td>طول المتجه 256 لقيم <code>uint8</code>.</td></tr>
+                <tr><td><code>hist_cv = np.zeros([3, 256])</code></td><td><code>numpy</code></td><td>تنشئ مصفوفة أصفار لحفظ نتائج OpenCV.</td><td>نفس أبعاد مصفوفة <code>hist_scikit</code>.</td></tr>
+                <tr><td><code>hist = cv2.calcHist([image], [i], None, [256], [0, 256])</code></td><td><code>cv2</code> (OpenCV)</td><td>تحسب الـ Histogram بـ 5 معاملات: الصور، القناة، القناع، الـ Bins، النطاق.</td><td>تُرجع <code>(256, 1)</code>؛ نمرر قناعاً بدل <code>None</code> لحساب منطقة محددة.</td></tr>
+                <tr><td><code>hist_cv[i] = hist.ravel()</code></td><td><code>ndarray.ravel()</code></td><td>تسطّح <code>(256, 1)</code> إلى <code>(256,)</code> لتوافق صف <code>hist_cv[i]</code>.</td><td>بديلها <code>hist.flatten()</code> (تنشئ نسخة جديدة دائماً).</td></tr>
               </tbody>
             </table>
           </div>
@@ -492,9 +508,12 @@ img_clahe_cv = clahe.apply(gray)</code></pre>
             <table>
               <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
               <tbody>
-                <tr><td><code>exposure.equalize_hist(image)</code></td><td><code>skimage.exposure</code></td><td>توزع شدة الإضاءة على كامل المجال لتحسين التباين العام.</td><td>المعامل <code>nbins=256</code> افتراضياً؛ تُرجع صورة <code>float64</code> في [0, 1].</td></tr>
-                <tr><td><code>cv2.equalizeHist(gray)</code></td><td><code>cv2</code></td><td>تحسّن التباين العام في OpenCV.</td><td>تقبل صورة <code>uint8</code> ذات <strong>قناة واحدة فقط</strong> (لذلك حوّلنا لـ GRAY أولاً).</td></tr>
-                <tr><td><code>exposure.equalize_adapthist</code> / <code>cv2.createCLAHE</code></td><td><code>skimage</code> / <code>cv2</code></td><td>تطبّق معادلة التباين محلياً على مربعات صغيرة (<code>tileGridSize=(8,8)</code>) مع حد قص (<code>clipLimit</code>).</td><td>زيادة <code>clipLimit</code> تزيد التباين لكنها قد تضخّم الضجيج المحلي.</td></tr>
+                <tr><td><code>img_eq_sk = exposure.equalize_hist(image)</code></td><td><code>skimage.exposure</code></td><td>توزع شدة الإضاءة عالمياً على كامل الصورة لتحسين التباين.</td><td><code>nbins=256</code> افتراضياً؛ تُرجع <code>float64</code> في [0, 1].</td></tr>
+                <tr><td><code>gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)</code></td><td><code>cv2</code></td><td>تحوّل الصورة الملونة إلى رمادية ذات قناة واحدة.</td><td>إلزامية لأن <code>cv2.equalizeHist</code> ترفض الصور الملونة.</td></tr>
+                <tr><td><code>img_eq_cv = cv2.equalizeHist(gray)</code></td><td><code>cv2</code></td><td>تحسّن التباين العام للصورة الرمادية في OpenCV.</td><td>تقبل <code>uint8</code> ذات قناة واحدة فقط.</td></tr>
+                <tr><td><code>img_clahe_sk = exposure.equalize_adapthist(image, clip_limit=0.03)</code></td><td><code>skimage.exposure</code></td><td>تطبق CLAHE محلياً لمنع حرق الإضاءة.</td><td><code>clip_limit</code> يضبط سقف تعزيز التباين (زيادة القيمة تضخم الضجيج).</td></tr>
+                <tr><td><code>clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))</code></td><td><code>cv2</code></td><td>تنشئ كائن CLAHE بتقسيم الصورة لمربعات <code>8×8</code>.</td><td><code>tileGridSize</code> يحدد عدد المربعات؛ <code>clipLimit</code> يحد التباين.</td></tr>
+                <tr><td><code>img_clahe_cv = clahe.apply(gray)</code></td><td><code>cv2.CLAHE</code></td><td>تطبق التعديل التكيفي المحلي على الصورة الرمادية.</td><td>تتطلب صورة رمادية <code>uint8</code> (أو تطبيقها على قناة <code>L</code>/<code>V</code>).</td></tr>
               </tbody>
             </table>
           </div>
