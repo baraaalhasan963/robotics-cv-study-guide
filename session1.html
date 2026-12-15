@@ -122,6 +122,7 @@ plt.imshow(image)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>استورد المكتبات الأساسية (<code>skimage</code>, <code>numpy</code>, <code>matplotlib.pyplot</code>).</li><li>حمّل الصورة الجاهزة من <code>data</code> وافحص فوراً <code>shape</code> و <code>dtype</code> لتعرف هل هي RGB أم رمادية وهل هي <code>uint8</code> أم <code>float</code>.</li><li>اعرضها بـ <code>plt.imshow</code> وأخفِ المحاور بـ <code>plt.axis('off')</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -165,6 +166,7 @@ img_blue[:, :, 2] = np.clip(img_blue[:, :, 2] - 0.5, 0, 1) # Blue = index 2</cod
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>قبل أي جمع أو طرح على البكسلات، حوّل الصورة إلى مجال <code>[0, 1]</code> بـ <code>util.img_as_float</code>.</li><li>إذا أردت تعديل قناة واحدة دون تخريب الأصل، أنشئ نسخة مستقلة عبر <code>np.copy</code>.</li><li>عدّل القناة المطلوبة (<code>0</code> للأحمر، <code>2</code> للأزرق) وغلّف الناتج بـ <code>np.clip(..., 0, 1)</code> لمنع تجاوز النطاق.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s1/s1_p4_3.png" alt="Brightness and color channel outputs" />
@@ -217,6 +219,7 @@ image_hsv_rgb = color.hsv2rgb(image_hsv)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>حوّل الصورة العشرية من RGB إلى HSV عبر <code>color.rgb2hsv</code>.</li><li>حدد القناة المستهدفة (<code>1</code> للإشباع، <code>2</code> للسطوع) والشريحة المطلوبة <code>[y1:y2, x1:x2]</code> ثم طبّق <code>np.clip(..., 0, 1)</code>.</li><li>لا تنسَ إرجاع الصورة إلى RGB عبر <code>color.hsv2rgb</code> قبل العرض بـ <code>plt.imshow</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -267,6 +270,7 @@ plt.axis("off")</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>حوّل الصورة إلى LAB عبر <code>color.rgb2lab</code>.</li><li>تذكر أن مجال LAB هو <code>[-100, 100]</code>، لذا استعمل <code>np.clip(..., -100, 100)</code> عند تعديل <code>L(0)</code> أو <code>A(1)</code> أو <code>B(2)</code>.</li><li>أعد التحويل إلى RGB عبر <code>color.lab2rgb</code> قبل العرض.</li></ol></div>
 
         <div class="grid-3">
           <figure class="figure">
@@ -400,6 +404,7 @@ img_gauss_opencv_xy = cv2.GaussianBlur(image_flt, (5, 7), sigmaX=1.8, sigmaY=2.8
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>في <code>skimage</code> مرّر الصورة و<code>sigma</code> مباشرة إلى <code>filters.gaussian</code>.</li><li>في <code>OpenCV</code> مرّر <code>ksize</code> فردياً (أو <code>(0,0)</code> للحساب التلقائي) وحدد <code>sigmaX</code> و<code>sigmaY</code> إلى <code>cv2.GaussianBlur</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -450,6 +455,7 @@ for i in range(3):
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>تأكد أن الصورة بصيغة <code>uint8</code> (ليست <code>float</code>) وأنشئ مصفوفة <code>np.zeros([3, 256])</code>.</li><li>مرّ على القنوات الثلاث بـ <code>for i in range(3)</code>: في <code>skimage</code> فكّ الثنائية <code>hist, _ = exposure.histogram(img[:,:,i])</code>، وفي <code>OpenCV</code> مرّر المعاملات الخمسة إلى <code>cv2.calcHist</code> وسطّح الخرج بـ <code>.ravel()</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -493,6 +499,7 @@ img_clahe_cv = clahe.apply(gray)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>لتحسين التباين العام في <code>skimage</code> استدعِ <code>exposure.equalize_hist</code>، وفي <code>OpenCV</code> حوّل للرمادي أولاً ثم استدعِ <code>cv2.equalizeHist</code>.</li><li>لتجنب حرق الإضاءة وتحسين التباين محلياً، استعمل <code>exposure.equalize_adapthist</code> أو <code>cv2.createCLAHE(...).apply(gray)</code>.</li></ol></div>
       </section>
 
       <!-- 8. Interactive Simulator 2 -->

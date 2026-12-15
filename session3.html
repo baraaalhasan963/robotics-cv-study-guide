@@ -84,6 +84,7 @@ image_ac_circle = active_contour(image, mask_circle, alpha=0.4, beta=0.6)</code>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>جهّز مصفوفة إحداثيات النقاط الابتدائية <code>(N, 2)</code> (محيط مستطيل أو دائري) بصيغة <code>[rows, cols].T</code>.</li><li>مرّر الصورة والإحداثيات (مع <code>alpha, beta</code>) إلى <code>active_contour</code>.</li><li>حوّل الإحداثيات المُرجعة إلى قناع ثنائي للعرض باستخدام <code>polygon2mask(image.shape, coords)</code>.</li></ol></div>
 
         <div class="grid-3">
           <figure class="figure">
@@ -136,6 +137,7 @@ segmented_log = watershed(elevation_log, markers=markers)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>أنشئ مصفوفة <code>markers</code> صفرية بنفس أبعاد الصورة وضع <code>1</code> للخلفية و<code>2</code> للمقدمة.</li><li>احسب خريطة التضاريس بمرشح <code>LoG</code> (<code>laplace(gaussian(image, sigma=3), ksize=5)</code>) لتفادي التقسيم المفرط.</li><li>نفّذ <code>watershed(elevation_map, markers=markers)</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -192,6 +194,7 @@ segmented_image = img * mask_binary[:, :, np.newaxis]</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>هيّئ <code>mask</code> صفرياً (2D <code>uint8</code>) ومصفوفتي <code>bgdModel</code> و<code>fgdModel</code> بأبعاد <code>(1, 65)</code> <code>float64</code>.</li><li>حدد المستطيل <code>rect = (x, y, w, h)</code> حول الكائن ثم نفّذ <code>cv2.grabCut</code> مع <code>GC_INIT_WITH_RECT</code>.</li><li>حوّل قيم <code>0</code> و<code>2</code> إلى <code>0</code> والباقي إلى <code>1</code> بـ <code>np.where</code> ثم اضرب القناع بالصورة.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s3/s3_p9_7.png" alt="GrabCut result" />
@@ -223,6 +226,7 @@ segmented_with_boundaries = mark_boundaries(img, segments)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>استدعِ <code>slic(img, n_segments=..., compactness=..., start_label=1)</code> (تذكر أنها تحول لـ LAB تلقائياً).</li><li>ارسم حدود الرقع فوق الصورة عبر <code>mark_boundaries(img, segments)</code>.</li></ol></div>
 
         <div class="table-wrap">
           <table>
@@ -271,6 +275,7 @@ object_img = saliency_map &gt; th</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>حوّل الصورة إلى <code>CIELAB</code> بـ <code>color.rgb2lab</code> واحسب المتوسط العام <code>np.mean(lab_img, axis=(0, 1))</code>.</li><li>نعّم الصورة بـ <code>gaussian(lab_img, sigma=5)</code> ثم احسب المسافة الإقليدية <code>np.linalg.norm(..., axis=-1)</code>.</li><li>طبّع الخريطة إلى <code>[0, 1]</code> واعزل الكائن بالعتبة <code>2 * saliency_map.mean()</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s3/s3_p11_9.png" alt="Visual Saliency" />

@@ -85,6 +85,7 @@ transform_validation = transforms.Compose([
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>في <code>transform_train</code> أضف تحويلات زيادة البيانات العشوائية (<code>RandomCrop</code>, <code>RandomHorizontalFlip</code>) ثم <code>Resize((227,227))</code>.</li><li>في كلٍ من التدريب والتحقق والاختبار، اختم دائماً بـ <code>ToTensor()</code> ثم <code>Normalize(mean, std)</code> بنفس القيم.</li></ol></div>
       </section>
 
       <!-- 2. Dataset & DataLoader -->
@@ -127,6 +128,7 @@ def get_train_valid_loader(trainset, validset, batch_size, random_seed, valid_si
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>حمّل <code>trainset</code> و<code>validset</code> بـ <code>train=True</code> مع تحويلاتهما المختلفة، و<code>testset</code> بـ <code>train=False</code>.</li><li>اخلط الفهارس بعد تثبيت البذرة <code>np.random.seed</code> واقسمها عند <code>valid_size * num_train</code>.</li><li>مرّر الفهارس إلى <code>SubsetRandomSampler</code> داخل <code>DataLoader(..., batch_size=128)</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s6/s6_p6_2.png" alt="CIFAR-10 sample batch" />
@@ -261,6 +263,7 @@ def get_train_valid_loader(trainset, validset, batch_size, random_seed, valid_si
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>ارسم المجموعات الالتفافية الخمس داخل <code>nn.Sequential</code> (<code>Conv2d → BatchNorm2d → ReLU</code> + <code>MaxPool2d</code> في 1 و 2 و 5 فقط).</li><li>في <code>forward</code> مرّر الدخل عبر المجموعات الخمس، ثم سطّح الخرج بـ <code>x = x.reshape(x.size(0), -1)</code>.</li><li>مرّر المتجه المسطح <code>9216</code> عبر الطبقات الخطية الثلاث (مع <code>Dropout(0.5)</code> في الأولى والثانية، و<code>10</code> مخارج في الأخيرة).</li></ol></div>
       </section>
 
       <!-- 6. Training Loop -->
@@ -305,6 +308,7 @@ for epoch in range(num_epochs):
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>هيّئ <code>criterion = nn.CrossEntropyLoss()</code> و<code>optimizer = torch.optim.Adam(model.parameters(), lr=...)</code> وانقل النموذج والبيانات لـ <code>cuda</code> إذا توفرت.</li><li>في حلقة التدريب نفّذ بالترتيب: <code>outputs = model(images)</code> ← <code>loss = criterion(...)</code> ← <code>optimizer.zero_grad()</code> ← <code>loss.backward()</code> ← <code>optimizer.step()</code>.</li><li>في نهاية كل Epoch افتح <code>with torch.no_grad():</code> على <code>validloader</code>، واحفظ <code>model.state_dict()</code> عبر <code>torch.save</code> فقط إذا تحسنت <code>val_acc &gt; max_acc</code>.</li></ol></div>
 
         <div class="callout trap">
           <span class="callout-title">⚠️ فخّان مهمان في حلقة التدريب والتحقق:</span>

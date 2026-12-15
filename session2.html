@@ -78,6 +78,7 @@ snp_gray = util.random_noise(gray, mode='s&amp;p', amount=0.03)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>حمّل الصورة الرمادية وحوّلها لـ <code>float</code> بـ <code>util.img_as_float</code>.</li><li>استدعِ <code>util.random_noise</code> وحدد <code>mode='gaussian'</code> (مع <code>var, mean</code>) أو <code>mode='s&amp;p'</code> (مع <code>amount</code>).</li></ol></div>
 
         <div class="table-wrap">
           <table>
@@ -136,6 +137,7 @@ laplace_gray = filters.laplace(gray).clip(0, 1)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>لتجربة كشف الحواف على الرمادي: استدعِ <code>filters.sobel</code> و<code>filters.prewitt</code> مباشرة.</li><li>مع <code>filters.laplace</code> غلّف الناتج بـ <code>.clip(0, 1)</code> لإزالة القيم السالبة قبل العرض بـ <code>cmap='gray'</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s2/s2_p4_2.png" alt="Edge detection with noise" />
@@ -184,6 +186,7 @@ msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></p
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>اختر الفلتر حسب نوع الضجيج: <code>filters.gaussian(img, sigma)</code> للضجيج الغاوسي، و<code>filters.median(img, mp.footprint_rectangle([3,3]))</code> لضجيج <code>s&amp;p</code>.</li><li>راقب أن زيادة <code>sigma</code> أو حجم النافذة تزيل الضجيج لكنها تقلل حدة التفاصيل.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s2/s2_p6_3.png" alt="Noise removal comparison" />
@@ -226,6 +229,7 @@ threshold_gray_snp   = sobel_desnp   &gt; filters.threshold_otsu(sobel_desnp)</c
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>احسب قيمة العتبة تلقائياً عبر <code>filters.threshold_otsu(edge_img)</code>.</li><li>قارن مصفوفة الحواف بالعتبة (<code>edge_img &gt; th</code>) للحصول على صورة ثنائية <code>bool</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s2/s2_p8_5.png" alt="Otsu thresholding" />
@@ -322,6 +326,7 @@ for prop in props:
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>رقّم الكتل المتصلة عبر <code>label(binary, connectivity=1)</code> (لـ 4-conn) أو <code>connectivity=2</code> (لـ 8-conn)، واطبع <code>.max()</code> لمعرفة عددها.</li><li>استخرج خصائصها بـ <code>regionprops</code>، وعند الرسم انتبه لتفكيك <code>y, x = prop.centroid</code> وتمرير <code>(x, y)</code> إلى <code>ax.plot</code>.</li></ol></div>
 
         <div class="grid-2">
           <figure class="figure">
@@ -370,6 +375,7 @@ close_1 = mp.closing(threshold_gray_snp, se_1)   # Dilation ثم Erosion</code><
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>أنشئ عنصراً بنائياً دائرياً بـ <code>mp.disk(r)</code> (مثل 1 أو 3 أو 5).</li><li>طبّق <code>mp.opening</code> (لإزالة النتوءات) و<code>mp.closing</code> (لسد الفجوات)، وانتبه أن الحواف الرقيقة قد تختفي تماماً في <code>opening</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s2/s2_p12_8.png" alt="Morphology before filling holes" />
@@ -409,6 +415,7 @@ label_8 = label(close_3, connectivity=2)</code></pre>
             </table>
           </div>
         </details>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>املأ الثقوب الداخلية أولاً عبر <code>mp.remove_small_holes(binary, connectivity=2, max_size=1024)</code>.</li><li>أعد تطبيق <code>mp.opening</code> و<code>mp.closing</code> ثم أعد ترقيم الكتل بـ <code>label</code>.</li></ol></div>
 
         <figure class="figure">
           <img src="assets/s2/s2_p14_9.png" alt="Morphology after filling holes" />
