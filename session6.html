@@ -31,17 +31,16 @@
         <a href="#sim-s6">4. محاكي تفاعلي: منحنيات التعلم</a>
         <a href="#cnn">5. معمارية الشبكة (CNN Model)</a>
         <a href="#training">6. حلقة التدريب والتحقق والحفظ</a>
-        <a href="#metrics">7. Confusion Matrix و F1-Score</a>
-        <a href="#code-fill">8. تمارين s6-student (عملي)</a>
-        <a href="#mcq">9. بنك أسئلة الأتمتة (MCQ)</a>
-        <a href="#flashcards">10. بطاقات المراجعة السريعة</a>
+        <a href="#code-fill">7. تمارين s6-student (عملي)</a>
+        <a href="#mcq">8. بنك أسئلة الأتمتة (MCQ)</a>
+        <a href="#flashcards">9. بطاقات المراجعة السريعة</a>
       </nav>
     </aside>
 
     <main>
       <section class="hero">
         <h1>الجلسة 6: بناء وتدريب شبكة عصبية التفافية (CNN) في PyTorch</h1>
-        <p>دليل شامل لبناء وتدريب نموذج تصنيف على مجموعة <code>CIFAR-10</code>: التحويلات (<code>Transforms</code>)، <code>DataLoader</code>، تشخيص وعلاج <code>Overfitting</code> و <code>Underfitting</code>، حل تمارين <code>s6-student.ipynb</code>، ومقاييس التقييم (<code>Confusion Matrix</code> و <code>F1-Score</code>).</p>
+        <p>دليل شامل لبناء وتدريب نموذج تصنيف على مجموعة <code>CIFAR-10</code> حتى نهاية حلقة التدريب والتحقق (<code>Training &amp; Validation Loop</code>): التحويلات (<code>Transforms</code>)، <code>DataLoader</code>، تشخيص وعلاج <code>Overfitting</code> و <code>Underfitting</code>، معمارية الـ CNN، وحل تمارين <code>s6-student.ipynb</code>.</p>
       </section>
 
       <!-- 1. Transforms -->
@@ -308,84 +307,17 @@ for epoch in range(num_epochs):
         </details>
 
         <div class="callout trap">
-          <span class="callout-title">⚠️ فخّان مهمان في PyTorch:</span>
+          <span class="callout-title">⚠️ فخّان مهمان في حلقة التدريب والتحقق:</span>
           <ul>
-            <li>قبل الاختبار النهائي يجب استدعاء <code>model.eval()</code> لإيقاف <code>Dropout</code> وتثبيت إحصائيات <code>BatchNorm2d</code>، واستخدام <code>with torch.no_grad():</code> لتوفير الذاكرة ومنع بناء رسم التدرجات.</li>
             <li>في حلقة التدريب: لا تنسَ <code>optimizer.zero_grad()</code> قبل <code>loss.backward()</code> وإلا ستتراكم التدرجات عبر الدفعات!</li>
+            <li>في حلقة التحقق (Validation): نستخدم <code>with torch.no_grad():</code> لتوفير الذاكرة ومنع حساب التدرجات، ونحفظ النموذج عبر <code>torch.save(model.state_dict(), ...)</code> فقط عندما تتحسن دقة التحقق (<code>val_acc &gt; max_acc</code>).</li>
           </ul>
         </div>
       </section>
 
-      <!-- 7. Metrics -->
-      <section id="metrics" class="card">
-        <h2>7. منحنيات التعلم، Confusion Matrix، و F1-Score</h2>
-
-        <div class="grid-2">
-          <figure class="figure">
-            <img src="assets/s6/s6_p11_3.png" alt="Train and Validation accuracy" />
-            <figcaption>منحنيات الدقة للتدريب (أحمر) والتحقق (أخضر) عبر الـ Epochs.</figcaption>
-          </figure>
-          <figure class="figure">
-            <img src="assets/s6/s6_p14_4.png" alt="Confusion Matrix" />
-            <figcaption>مصفوفة الارتباك (Confusion Matrix): هدفنا تعظيم القيم على <strong>القطر الرئيسي</strong> وتقليل القيم خارجه.</figcaption>
-          </figure>
-        </div>
-
-        <h3>مقياس F1-Score ومقارنته بالمقاييس الأخرى:</h3>
-        <p class="ltr" style="text-align:center; font-weight:700;">F1 = 2 × (Precision × Recall) / (Precision + Recall)</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>المقياس</th><th>التركيز</th><th>أفضل استخدام له</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Accuracy</strong></td><td>نسبة التصنيفات الصحيحة الكلية</td><td>البيانات المتوازنة (Balanced datasets)</td></tr>
-              <tr><td><strong>Precision</strong></td><td>تقليل الإيجابيات الكاذبة (FP)</td><td>عندما يكون الخطأ الإيجابي مكلفاً</td></tr>
-              <tr><td><strong>Recall</strong></td><td>تقليل السلبيات الكاذبة (FN)</td><td>عندما يكون الخطأ السلبي مكلفاً</td></tr>
-              <tr><td><strong>F1-Score</strong></td><td>الموازنة بين FP و FN</td><td><strong>البيانات غير المتوازنة (Imbalanced)</strong> مثل كشف الاحتيال والتشخيص الطبي</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p><strong>تفسير قيم F1:</strong> ممتاز (<code>0.9 - 1.0</code>)، جيد (<code>0.7 - 0.9</code>)، مقبول (<code>0.5 - 0.7</code>)، ضعيف (<code>&lt; 0.5</code>).</p>
-
-        <div class="code-block">
-          <div class="code-header"><span>Python — Confusion Matrix &amp; Class-wise F1 Score</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>from sklearn.metrics import confusion_matrix, f1_score
-import seaborn as sns
-
-model.eval()
-preds, true_labels = [], []
-with torch.no_grad():
-    for data, labels in testloader:
-        data, labels = data.to('cuda'), labels.to('cuda')
-        outputs = model(data)
-        _, predicted = torch.max(outputs.data, 1)
-        preds.extend(predicted.cpu().numpy())
-        true_labels.extend(labels.cpu().numpy())
-
-cm = confusion_matrix(true_labels, preds)
-f1 = f1_score(true_labels, preds, average=None)
-sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')</code></pre>
-        </div>
-        <details class="code-anatomy" open>
-          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
-              <tbody>
-                <tr><td><code>predicted.cpu().numpy()</code></td><td><code>torch.Tensor</code></td><td>تنقل التنسور من ذاكرة كرت الشاشة (GPU) إلى المعالج (CPU) ثم تحوله لمصفوفة NumPy.</td><td>ضرورية لأن مكتبة <code>sklearn</code> لا تقبل تنسورات GPU مباشرة.</td></tr>
-                <tr><td><code>confusion_matrix(true_labels, preds)</code></td><td><code>sklearn.metrics</code></td><td>تبني مصفوفة <code>10×10</code> تقارن التسميات الحقيقية بالتوقعات.</td><td>القطر الرئيسي يمثل التوقعات الصحيحة.</td></tr>
-                <tr><td><code>f1_score(true_labels, preds, average=None)</code></td><td><code>sklearn.metrics</code></td><td>تحسب مقياس F1 لكل صنف على حدة.</td><td><code>average='macro'</code> أو <code>'weighted'</code> تعطي رقماً واحداً إجمالياً؛ <code>None</code> تعطي 10 قيم.</td></tr>
-                <tr><td><code>sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')</code></td><td><code>seaborn</code></td><td>ترسم المصفوفة كخريطة حرارية مع كتابة الأعداد الصحيحة (<code>fmt='d'</code>) داخل الخانات.</td><td><code>annot=True</code> لإظهار الأرقام، <code>fmt='d'</code> لتنسيق الأعداد الصحيحة.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-
-      <!-- 8. s6-student Fill-in-the-blanks -->
+      <!-- 7. s6-student Fill-in-the-blanks -->
       <section id="code-fill" class="card">
-        <h2>8. تمارين إكمال الكود (مطابقة لملف <code>s6-student.ipynb</code>)</h2>
+        <h2>7. تمارين إكمال الكود (مطابقة لملف <code>s6-student.ipynb</code>)</h2>
 
         <div id="s6-fill1" class="sim-box">
           <h3>التمرين 1: تهيئة دالة الخسارة والمحسّن وحلقة التدريب (Cells 16 &amp; 17 من s6-student)</h3>
@@ -423,17 +355,19 @@ for i, (images, labels) in <input class="blank-input" data-answer="enumerate(tra
         </div>
 
         <div id="s6-fill2" class="sim-box">
-          <h3>التمرين 2: دالة <code>forward</code> وتسطيح التنسور والاختبار</h3>
+          <h3>التمرين 2: دالة <code>forward</code> وحلقة التحقق وحفظ أفضل نموذج</h3>
           <div class="code-block">
             <div class="code-header"><span>Python — Fill in the blanks</span></div>
             <pre><code># تسطيح الخرج قبل الطبقات الخطية مع الحفاظ على batch_size
 x = x.<input class="blank-input" data-answer="reshape" placeholder="???" />(x.size(0), -1)
 
-# تفعيل وضع التقييم قبل اختبار النموذج
-model.<input class="blank-input" data-answer="eval" placeholder="???" />()
+# التحقق في نهاية كل Epoch بدون حساب التدرجات
 with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />():
-    for images, labels in testloader:
-        outputs = model(images)</code></pre>
+    for images, labels in validloader:
+        outputs = model(images)
+    if val_acc &gt; max_acc:
+        max_acc = val_acc
+        torch.<input class="blank-input" data-answer="save" placeholder="???" />(model.state_dict(), path)</code></pre>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
@@ -445,21 +379,22 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
             <strong>شرح الحل:</strong>
             <ul>
               <li><code>reshape(x.size(0), -1)</code> تحوّل المصفوفة من 4D إلى 2D <code>(batch_size, 9216)</code>.</li>
-              <li><code>model.eval()</code> توقف <code>Dropout</code> وتثبت <code>BatchNorm2d</code>، و<code>torch.no_grad()</code> توقف حساب التدرجات.</li>
+              <li><code>torch.no_grad()</code> توقف حساب التدرجات أثناء التحقق لتوفير الذاكرة وتسريع الحساب.</li>
+              <li><code>torch.save(model.state_dict(), path)</code> تحفظ أوزان أفضل نموذج عند تحسن دقة التحقق.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- 9. MCQ -->
+      <!-- 8. MCQ -->
       <section id="mcq" class="card">
-        <h2>9. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>8. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
         <div id="s6-mcq"></div>
       </section>
 
-      <!-- 10. Flashcards -->
+      <!-- 9. Flashcards -->
       <section id="flashcards" class="card">
-        <h2>10. بطاقات المراجعة السريعة (Flashcards)</h2>
+        <h2>9. بطاقات المراجعة السريعة (Flashcards)</h2>
         <div id="s6-flashcards"></div>
       </section>
     </main>
@@ -598,15 +533,15 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
         explain: "نصفّر التدرجات أولاً (<code>zero_grad</code>)، ثم نحسبها (<code>backward</code>)، ثم نحدّث الأوزان (<code>step</code>)."
       },
       {
-        q: "لماذا نستدعي <code>model.eval()</code> قبل تقييم النموذج على <code>testloader</code>؟",
+        q: "في حلقة التحقق (Validation)، لماذا نستخدم <code>with torch.no_grad():</code>؟",
         options: [
           "لتفعيل طبقات <code>Dropout</code>",
-          "لإيقاف <code>Dropout</code> وتثبيت إحصائيات <code>BatchNorm2d</code> أثناء التقييم",
-          "لحساب دالة الخسارة <code>CrossEntropyLoss</code>",
+          "لإيقاف حساب التدرجات وتوفير الذاكرة وتسريع التحقق",
+          "لتحديث أوزان النموذج",
           "لتحويل الصور إلى <code>BGR</code>"
         ],
         answer: 1,
-        explain: "في وضع <code>eval()</code> تتوقف عملية إسقاط العصبونات العشوائي في Dropout وتُستخدم المتوسطات الجارية في BatchNorm."
+        explain: "في مرحلة التحقق لا نحتاج لحساب التدرجات أو تحديث الأوزان، لذا يوفّر <code>torch.no_grad()</code> الذاكرة والوقت."
       },
       {
         q: "عند عرض صورة قادمة من PyTorch Tensor بواسطة <code>plt.imshow</code>، لماذا نكتب <code>image.permute(1, 2, 0)</code>؟",
@@ -620,26 +555,26 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
         explain: "تنسورات الصور في PyTorch تكون <code>(Channels, Height, Width)</code> بينما دوال العرض تتطلب <code>(Height, Width, Channels)</code>."
       },
       {
-        q: "في مصفوفة الارتباك (<code>Confusion Matrix</code>)، ما هو هدفنا الرئيسي؟",
+        q: "ما هي وظيفة دالة <code>SubsetRandomSampler</code> في <code>get_train_valid_loader</code>؟",
         options: [
-          "جعل جميع القيم صفراً",
-          "تعظيم القيم على القطر الرئيسي (True Positives) وتقليل القيم خارجه",
-          "تعظيم القيم خارج القطر الرئيسي",
-          "زيادة عدد الـ Epochs"
+          "دمج بيانات الاختبار مع التدريب",
+          "تقسيم بيانات التدريب إلى عينات عشوائية منفصلة للتدريب (90%) والتحقق (10%) دون تداخل",
+          "حذف الصور الملونة",
+          "زيادة حجم الدفعة تلقائياً"
         ],
         answer: 1,
-        explain: "القطر الرئيسي يمثل التوقعات الصحيحة لكل صنف، وما خارجه يمثل أخطاء التصنيف."
+        explain: "تضمن <code>SubsetRandomSampler</code> سحب عينات التدريب من <code>train_idx</code> وعينات التحقق من <code>valid_idx</code> بشكل عشوائي ومنفصل."
       },
       {
-        q: "متى يكون مقياس <strong>F1-Score</strong> أكثر فائدة من <strong>Accuracy</strong>؟",
+        q: "متى يتم حفظ أوزان النموذج عبر <code>torch.save(model.state_dict(), ...)</code> في حلقة التحقق؟",
         options: [
-          "عندما تكون البيانات متوازنة تماماً",
-          "عندما تكون البيانات غير متوازنة (Imbalanced) ويهّمنا موازنة FP و FN (مثل التشخيص الطبي)",
-          "عند تدريب الشبكة على GPU فقط",
+          "في بداية كل Epoch",
+          "فقط عندما تكون دقة التحقق الحالية أكبر من أعلى دقة سابقة (<code>val_acc &gt; max_acc</code>)",
+          "عند حدوث <code>Overfitting</code>",
           "قبل حساب دالة الخسارة"
         ],
         answer: 1,
-        explain: "في البيانات غير المتوازنة قد تعطي Accuracy نتيجة مضللة، بينما يوازن F1-Score بين Precision و Recall."
+        explain: "نحفظ أفضل نموذج حقق أعلى دقة تحقق حتى نحتفظ بأفضل أوزان قبل أن يبدأ النموذج بالانحراف."
       },
       {
         q: "ما هي دالة الخسارة والمحسّن المستخدمان في الجلسة 6 لتصنيف CIFAR-10؟",
@@ -659,9 +594,9 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
       { tag: "تشخيص", front: "كيف تكتشف <code>Overfitting</code>؟", back: "Train loss ينخفض بينما Validation loss يرتفع وتتسع الفجوة بين الدقتين." },
       { tag: "تشخيص", front: "كيف تكتشف <code>Underfitting</code>؟", back: "كل من Train و Validation loss يبقيان مرتفعين والدقة منخفضة." },
       { tag: "PyTorch", front: "الخطوات الثلاث للتدريب", back: "<code>optimizer.zero_grad()</code> ← <code>loss.backward()</code> ← <code>optimizer.step()</code>." },
-      { tag: "PyTorch", front: "دور <code>model.eval()</code> و <code>torch.no_grad()</code>", back: "إيقاف <code>Dropout</code> وتثبيت <code>BatchNorm</code>، ومنع حساب التدرجات لتوفير الذاكرة." },
+      { tag: "تحقق", front: "دور <code>torch.no_grad()</code> في Validation", back: "إيقاف حساب التدرجات أثناء التحقق لتوفير الذاكرة وتسريع التقييم." },
       { tag: "معمارية", front: "تسلسل المجموعة الالتفافية في الجلسة 6", back: "<code>Conv2d → BatchNorm2d → ReLU → MaxPool2d</code>." },
-      { tag: "تقييم", front: "معادلة <code>F1-Score</code>", back: "<code>2 * (Precision * Recall) / (Precision + Recall)</code> — مثالي للبيانات غير المتوازنة." },
+      { tag: "حفظ", front: "<code>torch.save(model.state_dict(), path)</code>", back: "حفظ أوزان أفضل نموذج عند تحسن دقة التحقق (<code>val_acc &gt; max_acc</code>)." },
       { tag: "عرض", front: "<code>image.permute(1, 2, 0)</code>", back: "تحويل أبعاد Tensor من <code>(C, H, W)</code> إلى <code>(H, W, C)</code> للعرض في Matplotlib." }
     ]);
   </script>

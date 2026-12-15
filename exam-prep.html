@@ -70,9 +70,9 @@
                 <td>واصف فورييه: <code>centroid</code> للموقع، <code>/spectrum[0]</code> للحجم، <code>np.abs</code> للدوران (لا يحفظ الحجم الفعلي ولا يفرق عن المرآة). غابور: موجة جيبية × غلاف غاوسي.</td>
               </tr>
               <tr>
-                <td><strong>الجلسة 6</strong><br />PyTorch و CNN</td>
-                <td><code>transforms.Compose</code>, <code>SubsetRandomSampler</code>, <code>nn.Sequential</code>, <code>CrossEntropyLoss</code>, <code>Adam</code>, <code>f1_score</code></td>
-                <td><code>Validation</code> بعد كل Epoch؛ <code>Testing</code> بعد انتهاء التدريب. الترتيب: <code>zero_grad → backward → step</code>. قبل الاختبار: <code>model.eval()</code> و <code>torch.no_grad()</code>.</td>
+                <td><strong>الجلسة 6</strong><br />PyTorch و CNN (حتى حلقة التدريب والتحقق)</td>
+                <td><code>transforms.Compose</code>, <code>SubsetRandomSampler</code>, <code>nn.Sequential</code>, <code>CrossEntropyLoss</code>, <code>Adam</code>, <code>torch.save</code></td>
+                <td><code>Validation</code> بعد كل Epoch؛ <code>Testing</code> بعد انتهاء التدريب. الترتيب: <code>zero_grad → backward → step</code>. في التحقق: <code>torch.no_grad()</code> و <code>torch.save(model.state_dict(), ...)</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -92,7 +92,7 @@
           <li>واصف فورييه بطول <code>n_coefficients</code> يبدأ من <code>spectrum[1:n+1]</code> (لأن <code>spectrum[0]</code> للتطبيع فقط).</li>
           <li>في <code>gabor(image, frequency, theta)</code>: تُرجع الدالة زوجاً <code>(real, imaginary)</code> ونحسب المطال عبر <code>np.hypot(real, imaginary)</code> ثم <code>mean</code> و<code>std</code>.</li>
           <li>في PyTorch: <code>image.permute(1, 2, 0)</code> ضرورية عند العرض لأن PyTorch يخزن <code>(C, H, W)</code>.</li>
-          <li>مقياس <code>F1-Score</code> هو الأنسب عند <strong>عدم توازن الأصناف (Imbalanced datasets)</strong> لأنه يوازن بين Precision و Recall.</li>
+          <li>في PyTorch: نحفظ أوزان النموذج عبر <code>torch.save(model.state_dict(), path)</code> فقط عندما تتحسن دقة التحقق (<code>val_acc &gt; max_acc</code>).</li>
         </ol>
       </section>
 
@@ -247,26 +247,26 @@ optimizer.<input class="blank-input" data-answer="step" placeholder="???" />()</
         explain: "هذا هو المؤشر الكلاسيكي للـ Overfitting (حفظ بيانات التدريب وضعف التعميم)."
       },
       {
-        q: "[جلسة 6] ما وظيفة <code>model.eval()</code> قبل التقييم على <code>testloader</code>؟",
+        q: "[جلسة 6] ما وظيفة <code>with torch.no_grad():</code> في حلقة التحقق (Validation)؟",
         options: [
           "تفعيل Dropout",
-          "إيقاف Dropout وتثبيت إحصائيات BatchNorm2d",
-          "حساب التدرجات",
+          "إيقاف حساب التدرجات لتوفير الذاكرة وتسريع التحقق",
+          "تصفير الأوزان",
           "تحديث الأوزان"
         ],
         answer: 1,
-        explain: "في وضع التقييم يتوقف الإطفاء العشوائي في Dropout وتثبت إحصائيات BatchNorm."
+        explain: "في مرحلة التحقق لا نحدث الأوزان، لذا يوقف <code>torch.no_grad()</code> تتبّع التدرجات."
       },
       {
-        q: "[جلسة 6] متى يُفضّل استخدام <code>F1-Score</code> على <code>Accuracy</code>؟",
+        q: "[جلسة 6] ما الترتيب الصحيح لخطوات التحديث في حلقة التدريب في PyTorch؟",
         options: [
-          "عندما تكون البيانات متوازنة",
-          "عندما تكون الأصناف غير متوازنة (Imbalanced) ويهّمنا موازنة FP و FN",
-          "أثناء الـ Data Augmentation فقط",
-          "عند استخدام <code>SLIC</code>"
+          "<code>loss.backward()</code> → <code>optimizer.zero_grad()</code> → <code>optimizer.step()</code>",
+          "<code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>",
+          "<code>optimizer.step()</code> → <code>loss.backward()</code> → <code>optimizer.zero_grad()</code>",
+          "<code>torch.save()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>"
         ],
         answer: 1,
-        explain: "<code>F1-Score</code> يجمع بين Precision و Recall وهو معيار أدق للبيانات غير المتوازنة."
+        explain: "نصفّر التدرجات أولاً، ثم نحسبها بالانتشار الخلفي، ثم نحدّث الأوزان."
       }
     ]);
   </script>
