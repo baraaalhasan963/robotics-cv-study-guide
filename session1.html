@@ -589,7 +589,7 @@ hist = cv2.<input class="blank-input" data-answer="calcHist" placeholder="???" /
 
       <!-- 10. MCQ -->
       <section id="mcq" class="card">
-        <h2>10. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>10. بنك أسئلة الأتمتة (MCQ) — 25 سؤالاً بمستوى عالٍ (خيارات عشوائية + تعليل)</h2>
         <div id="s1-mcq"></div>
       </section>
 
@@ -602,6 +602,7 @@ hist = cv2.<input class="blank-input" data-answer="calcHist" placeholder="???" /
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s1.js"></script>
   <script>
     // --- Simulator 1: Color & Clipping ---
     (function () {
@@ -764,113 +765,7 @@ hist = cv2.<input class="blank-input" data-answer="calcHist" placeholder="???" /
     initCodeFill("fill-ex2");
 
     // --- MCQ Quiz ---
-    initMCQ("s1-mcq", [
-      {
-        q: "عند تحميل صورة ملونة عبر <code>data.astronaut()</code> ما هي الأبعاد <code>shape</code> ونوع البيانات <code>dtype</code>؟",
-        options: [
-          "<code>(512, 512)</code> من النوع <code>float64</code>",
-          "<code>(512, 512, 3)</code> من النوع <code>uint8</code>",
-          "<code>(3, 512, 512)</code> من النوع <code>uint8</code>",
-          "<code>(512, 512, 3)</code> من النوع <code>float32</code>"
-        ],
-        answer: 1,
-        explain: "الصورة الملونة القياسية في <code>skimage</code> تأتي بشكل <code>(Height, Width, Channels)</code> أي <code>(512, 512, 3)</code> ونوعها الافتراضي <code>uint8</code>."
-      },
-      {
-        q: "لماذا نستخدم <code>np.copy(image_flt)</code> قبل تعديل قناة لونية واحدة في NumPy؟",
-        options: [
-          "لتحويل الصورة من RGB إلى HSV تلقائياً",
-          "لأن الإسناد المباشر ينسخ المرجع (Reference) فقط وبالتالي أي تعديل يغيّر المصفوفة الأصلية",
-          "لأن <code>np.clip</code> لا تعمل بدون <code>np.copy</code>",
-          "لتقليل حجم الذاكرة المستهلكة إلى النصف"
-        ],
-        answer: 1,
-        explain: "في Python/NumPy، الإسناد المباشر مثل <code>a = b</code> ينسخ المؤشر لنفس البيانات في الذاكرة لتقليل استهلاك الذاكرة."
-      },
-      {
-        q: "لماذا يسبب الكود <code>cv2.cvtColor(util.img_as_float(image), cv2.COLOR_RGB2HSV)</code> خطأ برمجياً؟",
-        options: [
-          "لأن <code>OpenCV</code> لا تدعم الفضاء اللوني <code>HSV</code>",
-          "لأن <code>util.img_as_float</code> تُنتج <code>float64</code> بينما <code>cv2.cvtColor</code> تدعم حتى <code>float32</code> فقط",
-          "لأن دالة <code>cvtColor</code> تقبل صوراً رمادية فقط",
-          "لأن ترتيب المعاملات في <code>cvtColor</code> معكوس"
-        ],
-        answer: 1,
-        explain: "دالة <code>util.img_as_float</code> تحول إلى 64-bit float، بينما <code>cv2.cvtColor</code> تدعم حتى 32-bit float فقط، لذا نستخدم <code>util.img_as_float32</code>."
-      },
-      {
-        q: "ما هو ترتيب القنوات اللونية الافتراضي عند قراءة صورة ملونة باستخدام <code>cv2.imread</code> في OpenCV؟",
-        options: ["RGB", "BGR", "HSV", "RGBA"],
-        answer: 1,
-        explain: "تقرأ OpenCV الصور بترتيب <code>BGR</code> افتراضياً (القناة 0 هي الأزرق)، بعكس <code>scikit-image</code> التي تقرأ <code>RGB</code>."
-      },
-      {
-        q: "لماذا يتم تحويل الصورة المعدلة في فضاء <code>HSV</code> مرة أخرى إلى <code>RGB</code> عبر <code>color.hsv2rgb</code> قبل عرضها بـ <code>plt.imshow</code>؟",
-        options: [
-          "لأن <code>plt.imshow</code> تتوقع صوراً بنظام <code>RGB</code> أو <code>RGBA</code> فقط",
-          "لأن <code>HSV</code> لا يدعم الأرقام العشرية",
-          "لإزالة المحاور من الرسم البياني",
-          "لتقليل دقة الصورة قبل العرض"
-        ],
-        answer: 0,
-        explain: "مكتبة <code>Matplotlib</code> تفسّر المصفوفات ثلاثية القنوات على أنها <code>RGB</code> أو <code>RGBA</code>."
-      },
-      {
-        q: "في فضاء <code>LAB</code> اللوني، ماذا يحدث عند زيادة قيمة القناة الثانية <code>image_lab[:, :, 1]</code> (المسماة A) بمقدار <code>+56</code>؟",
-        options: [
-          "تصبح الصورة أكثر سطوعاً فقط",
-          "تميل الصورة نحو اللون الأزرق",
-          "تميل الصورة نحو اللون الأحمر/الأرجواني",
-          "تتحول الصورة إلى رمادية بالكامل"
-        ],
-        answer: 2,
-        explain: "في <code>LAB</code>: القناة <code>L</code> للإضاءة، والقناة <code>A</code> بين الأخضر والأحمر (الزيادة تدفع نحو الأحمر)، والقناة <code>B</code> بين الأزرق والأصفر."
-      },
-      {
-        q: "في دالة <code>cv2.GaussianBlur(img, (0, 0), 1.8)</code> ماذا يعني تمرير حجم النواة <code>(0, 0)</code>؟",
-        options: [
-          "تعطيل المرشح وإرجاع الصورة الأصلية",
-          "حساب حجم النواة تلقائياً بناءً على قيمة <code>sigma</code> مثل <code>scikit-image</code>",
-          "تطبيق فلتر Median بدلاً من Gaussian",
-          "يرمي خطأ القسمة على صفر"
-        ],
-        answer: 1,
-        explain: "عند تمرير <code>(0, 0)</code> في OpenCV، يتم حساب حجم النواة تلقائياً انطلاقاً من الانحراف المعياري <code>sigma</code>."
-      },
-      {
-        q: "ما هو السبب المذكور في الجلسة لعدم توفر خوارزمية <code>SIFT</code> في <code>scikit-image</code> وتوفرها في <code>opencv-contrib-python</code>؟",
-        options: [
-          "ضعف أداء Python في حسابها",
-          "أسباب قانونية (براءات الاختراع)",
-          "عدم توافقها مع مصفوفات NumPy",
-          "لأنها تعمل على الصور الرمادية فقط"
-        ],
-        answer: 1,
-        explain: "لأسباب قانونية وبراءات اختراع سابقاً، لم تُضمّن <code>SIFT</code> في <code>scikit-image</code> وتوفرت في <code>opencv-contrib</code>."
-      },
-      {
-        q: "عند حساب الـ Histogram في <code>scikit-image</code> عبر <code>exposure.histogram(image[:, :, i])</code>، ما هي القيم المعادة؟",
-        options: [
-          "مصفوفة <code>(256, 3)</code> لجميع القنوات دفعة واحدة",
-          "مجموعة (Tuple) من عنصرين: <code>(hist, bin_centers)</code>",
-          "قيمة رقمية واحدة تمثل المتوسط",
-          "صورة جديدة معدلة التباين"
-        ],
-        answer: 1,
-        explain: "تعيد <code>exposure.histogram</code> زوجاً <code>(counts, bin_centers)</code>، وتقبل مصفوفة ثنائية الأبعاد (قناة واحدة في كل مرة)."
-      },
-      {
-        q: "أيٌّ مما يلي يُعد المعامل الثالث في دالة <code>cv2.calcHist([image], [i], None, [256], [0, 256])</code>؟",
-        options: [
-          "عدد الـ Bins",
-          "نطاق القيم اللونية",
-          "القناع (Mask) لتحديد منطقة الحساب",
-          "رقم القناة اللونية"
-        ],
-        answer: 2,
-        explain: "المعاملات الخمسة بالترتيب: قائمة الصور، رقم القناة، القناع <code>mask</code>، عدد الـ Bins، ونطاق القيم."
-      }
-    ]);
+    initMCQ("s1-mcq", window.Q_S1, { shuffleQuestions: true });
 
     // --- Flashcards ---
     initFlashcards("s1-flashcards", [

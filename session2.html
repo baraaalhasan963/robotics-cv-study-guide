@@ -491,7 +491,7 @@ lbl = label(closed, connectivity=<input class="blank-input" data-answer="2" plac
 
       <!-- 10. MCQ -->
       <section id="mcq" class="card">
-        <h2>10. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>10. بنك أسئلة الأتمتة (MCQ) — 25 سؤالاً بمستوى عالٍ (خيارات عشوائية + تعليل)</h2>
         <div id="s2-mcq"></div>
       </section>
 
@@ -504,6 +504,7 @@ lbl = label(closed, connectivity=<input class="blank-input" data-answer="2" plac
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s2.js"></script>
   <script>
     // --- Simulator: Noise -> Denoise -> Edge -> Threshold ---
     (function () {
@@ -635,113 +636,7 @@ lbl = label(closed, connectivity=<input class="blank-input" data-answer="2" plac
     initCodeFill("s2-fill1");
     initCodeFill("s2-fill2");
 
-    initMCQ("s2-mcq", [
-      {
-        q: "لماذا يلتقط كاشف الحواف الضجيج على أنه حواف؟",
-        options: [
-          "لأن الضجيج يغيّر نظام الألوان من RGB إلى BGR",
-          "لأن الحافة هي تغيّر مفاجئ في اللون بين بكسلين، والضجيج يمثل تغيّراً مفاجئاً أيضاً (حواف كاذبة)",
-          "لأن كواشف الحواف تعمل فقط على الصور الملونة",
-          "بسبب عدم استخدام <code>cmap='gray'</code>"
-        ],
-        answer: 1,
-        explain: "الحافة بالتعريف هي تغيّر مفاجئ في الشدة اللونية، والضجيج يحدث تغيّرات حادة عشوائية فتظهر كحواف كاذبة."
-      },
-      {
-        q: "أي كاشف حواف يعتمد على المشتق الثاني (2nd derivative) ويكون أكثر حساسية للضجيج لكنه يعطي حوافاً أنحف؟",
-        options: ["Sobel", "Prewitt", "Laplace", "Median"],
-        answer: 2,
-        explain: "مرشح <code>Laplace</code> هو مشتق ثانٍ، لذا هو أكثر حساسية للضجيج من <code>Sobel</code> و <code>Prewitt</code> (المشتق الأول) وحوافه أنحف."
-      },
-      {
-        q: "أي مرشح كان أنجح بكثير في إزالة ضجيج <code>Salt &amp; Pepper</code>؟",
-        options: [
-          "مرشح <code>Gaussian</code>",
-          "مرشح <code>Median</code>",
-          "مرشح <code>Sobel</code>",
-          "مرشح <code>Laplace</code>"
-        ],
-        answer: 1,
-        explain: "مرشح الوسيط <code>Median</code> يرتب القيم في النافذة ويأخذ القيمة الوسطى، لذا يتجاهل النقاط المتطرفة (0 و 1) بفعالية عالية."
-      },
-      {
-        q: "ماذا يحدث للصورة عند زيادة قيمة <code>sigma</code> في مرشح <code>Gaussian</code>؟",
-        options: [
-          "تزداد حدة الحواف",
-          "تقل حدة الصورة وتصبح أكثر ضبابية (Less sharp)",
-          "تتحول الصورة إلى ثنائية (Binary)",
-          "يزداد عدد البكسلات في الصورة"
-        ],
-        answer: 1,
-        explain: "كلما زادت <code>sigma</code> في مرشح Gaussian زاد التنعيم وفقدت الصورة حدتها وتفاصيلها الدقيقة."
-      },
-      {
-        q: "في دالة <code>skimage.measure.label(img, connectivity=2)</code>، ماذا تعني القيمة <code>connectivity=2</code>؟",
-        options: [
-          "2-connectivity",
-          "4-connectivity",
-          "8-connectivity (تشمل الجيران القطريين)",
-          "فصل الصورة إلى لونين فقط"
-        ],
-        answer: 2,
-        explain: "في <code>skimage</code> لصورة ثنائية الأبعاد: <code>connectivity=1</code> تعني 4-connectivity، و <code>connectivity=2</code> تعني 8-connectivity."
-      },
-      {
-        q: "لماذا كانت نتيجة عملية <code>mp.opening(threshold_gray_snp, mp.disk(3))</code> فارغة (سوداء بالكامل) قبل ملء الثقوب؟",
-        options: [
-          "لأن دالة <code>opening</code> تمحو الكائنات البيضاء دائماً",
-          "لأن حواف العملات كانت أنحف من 3 بكسلات فأزالها التآكل (Erosion) بالكامل",
-          "لأن الصورة لم تكن رمادية",
-          "لأن <code>disk(3)</code> عنصر بنائي غير صالح"
-        ],
-        answer: 1,
-        explain: "عملية Opening تبدأ بالتآكل (Erosion)، وبما أن الحواف أرق من العنصر البنائي فقد اختفت تماماً."
-      },
-      {
-        q: "ما هو الترتيب الصحيح لعمليتي <code>Opening</code> و <code>Closing</code>؟",
-        options: [
-          "Opening = Dilation ثم Erosion | Closing = Erosion ثم Dilation",
-          "Opening = Erosion ثم Dilation | Closing = Dilation ثم Erosion",
-          "كلاهما يطبق Erosion فقط",
-          "كلاهما يطبق Dilation فقط"
-        ],
-        answer: 1,
-        explain: "<code>Opening</code> تبدأ بـ Erosion ثم Dilation (تزيل النقاط الصغيرة)، و<code>Closing</code> تبدأ بـ Dilation ثم Erosion (تسد الفجوات)."
-      },
-      {
-        q: "في <code>mp.remove_small_holes(img, connectivity=2, max_size=1024)</code>، ما فائدة رفع <code>max_size</code> من القيمة الافتراضية <code>64</code> إلى <code>1024</code>؟",
-        options: [
-          "لزيادة حجم الصورة الناتجة",
-          "لأن ثقوب العملات مساحتها أكبر من 64 بكسل ولن تُملأ بالقيمة الافتراضية",
-          "لتسريع تنفيذ الخوارزمية",
-          "لتحويل الصورة إلى float64"
-        ],
-        answer: 1,
-        explain: "المعامل <code>max_size</code> يحدد أقصى مساحة للثقب ليتم ملؤه؛ الثقوب الكبيرة داخل العملات تتجاوز 64 بكسل."
-      },
-      {
-        q: "ماذا تُعيد الخاصية <code>prop.centroid</code> عند المرور على عناصر <code>regionprops</code>؟",
-        options: [
-          "<code>(x, y)</code> العمود ثم الصف",
-          "<code>(y, x)</code> الصف ثم العمود",
-          "مساحة الكتلة بالبكسلات",
-          "رقم المعرّف <code>label</code>"
-        ],
-        answer: 1,
-        explain: "تُعيد <code>prop.centroid</code> إحداثيات المصفوفة <code>(row, col)</code> أي <code>(y, x)</code>، لذا عند رسمها بـ <code>ax.plot</code> نكتب <code>ax.plot(x, y)</code>."
-      },
-      {
-        q: "أيٌّ مما يلي يُعد من خوارزميات العتبة المذكورة في الجلسة لتجربتها بديلاً عن <code>otsu</code>؟",
-        options: [
-          "<code>threshold_li</code> و <code>threshold_sauvola</code>",
-          "<code>threshold_sift</code> و <code>threshold_orb</code>",
-          "<code>threshold_rgb</code> و <code>threshold_lab</code>",
-          "<code>threshold_canny</code> و <code>threshold_sobel</code>"
-        ],
-        answer: 0,
-        explain: "ذُكرت خوارزميات <code>li</code> و <code>local</code> و <code>sauvola</code> كخوارزميات عتبة بديلة."
-      }
-    ]);
+    initMCQ("s2-mcq", window.Q_S2, { shuffleQuestions: true });
 
     initFlashcards("s2-flashcards", [
       { tag: "ضجيج", front: "<code>util.random_noise(img, mode='s&amp;p', amount=0.03)</code>", back: "إضافة ضجيج Salt &amp; Pepper بنسبة 3% من البكسلات." },

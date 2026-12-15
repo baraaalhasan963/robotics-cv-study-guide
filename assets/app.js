@@ -79,57 +79,144 @@
     });
   }
 
-  window.initMCQ = function (containerId, questions) {
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  window.initMCQ = function (containerId, questions, config = {}) {
     const root = document.getElementById(containerId);
     if (!root) return;
+    root.innerHTML = "";
+
+    const work = questions.map((item, origIdx) => {
+      const tagged = item.options.map((txt, idx) => ({ txt, isRight: idx === item.answer }));
+      shuffleArray(tagged);
+      return {
+        origIdx,
+        q: item.q,
+        options: tagged.map((t) => t.txt),
+        answer: tagged.findIndex((t) => t.isRight),
+        explain: item.explain
+      };
+    });
+
+    if (config.shuffleQuestions) {
+      shuffleArray(work);
+    }
+
     let score = 0;
-    const answered = new Set();
+    const answered = new Map();
+    const pageSize = config.pageSize || work.length;
+    let currentPage = 0;
+    const totalPages = Math.ceil(work.length / pageSize);
 
     const header = document.createElement("div");
     header.className = "callout";
-    header.innerHTML = `<span class="callout-title">النتيجة الحالية: <span id="${containerId}-score">0</span> / ${questions.length}</span>`;
+    header.style.display = "flex";
+    header.style.justifyContent = "space-between";
+    header.style.alignItems = "center";
+    header.style.flexWrap = "wrap";
+    header.style.gap = "0.5rem";
+    header.innerHTML = `
+      <span class="callout-title" style="margin:0;">النتيجة: <span id="${containerId}-score">0</span> / ${work.length} (<span id="${containerId}-answered">0</span> مُجاب)</span>
+      <button type="button" class="btn" id="${containerId}-reshuffle">🔀 إعادة خلط الأسئلة والخيارات</button>
+    `;
     root.appendChild(header);
 
-    questions.forEach((item, idx) => {
-      const card = document.createElement("div");
-      card.className = "mcq-item";
-      card.innerHTML = `
-        <div class="mcq-q">${idx + 1}. ${item.q}</div>
-        <div class="mcq-options"></div>
-        <div class="mcq-exp"></div>
-      `;
-      const optsDiv = card.querySelector(".mcq-options");
-      const expDiv = card.querySelector(".mcq-exp");
+    const listWrap = document.createElement("div");
+    root.appendChild(listWrap);
 
-      item.options.forEach((optText, oIdx) => {
-        const btn = document.createElement("button");
-        btn.className = "mcq-opt";
-        btn.type = "button";
-        btn.innerHTML = optText;
-        btn.addEventListener("click", () => {
-          if (answered.has(idx)) return;
-          answered.add(idx);
-          const allBtns = optsDiv.querySelectorAll("button");
-          allBtns.forEach((b, bIdx) => {
-            b.disabled = true;
-            if (bIdx === item.answer) b.classList.add("is-correct");
-          });
-          if (oIdx === item.answer) {
-            score++;
-            expDiv.innerHTML = `<strong>✅ إجابة صحيحة!</strong><br>${item.explain}`;
-          } else {
-            btn.classList.add("is-wrong");
-            expDiv.innerHTML = `<strong>❌ إجابة غير صحيحة.</strong><br>${item.explain}`;
+    const pager = document.createElement("div");
+    pager.style.display = totalPages > 1 ? "flex" : "none";
+    pager.style.justifyContent = "center";
+    pager.style.gap = "0.5rem";
+    pager.style.flexWrap = "wrap";
+    pager.style.marginTop = "1rem";
+    root.appendChild(pager);
+
+    function renderPage() {
+      listWrap.innerHTML = "";
+      const start = currentPage * pageSize;
+      const end = Math.min(start + pageSize, work.length);
+
+      for (let idx = start; idx < end; idx++) {
+        const item = work[idx];
+        const card = document.createElement("div");
+        card.className = "mcq-item";
+        card.innerHTML = `
+          <div class="mcq-q">${idx + 1}. ${item.q}</div>
+          <div class="mcq-options"></div>
+          <div class="mcq-exp"></div>
+        `;
+        const optsDiv = card.querySelector(".mcq-options");
+        const expDiv = card.querySelector(".mcq-exp");
+        const prevChoice = answered.get(idx);
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "mcq-opt";
+          btn.type = "button";
+          btn.innerHTML = optText;
+          if (prevChoice !== undefined) {
+            btn.disabled = true;
+            if (oIdx === item.answer) btn.classList.add("is-correct");
+            else if (oIdx === prevChoice) btn.classList.add("is-wrong");
           }
-          expDiv.classList.add("show");
-          const scoreEl = document.getElementById(`${containerId}-score`);
-          if (scoreEl) scoreEl.textContent = String(score);
+          btn.addEventListener("click", () => {
+            if (answered.has(idx)) return;
+            answered.set(idx, oIdx);
+            const allBtns = optsDiv.querySelectorAll("button");
+            allBtns.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === item.answer) b.classList.add("is-correct");
+            });
+            if (oIdx === item.answer) {
+              score++;
+              expDiv.innerHTML = `<strong>✅ إجابة صحيحة!</strong><br>${item.explain}`;
+            } else {
+              btn.classList.add("is-wrong");
+              expDiv.innerHTML = `<strong>❌ إجابة خاطئة.</strong><br>${item.explain}`;
+            }
+            expDiv.classList.add("show");
+            document.getElementById(`${containerId}-score`).textContent = String(score);
+            document.getElementById(`${containerId}-answered`).textContent = String(answered.size);
+          });
+          optsDiv.appendChild(btn);
         });
-        optsDiv.appendChild(btn);
-      });
 
-      root.appendChild(card);
+        if (prevChoice !== undefined) {
+          expDiv.innerHTML = (prevChoice === item.answer ? "<strong>✅ إجابة صحيحة!</strong><br>" : "<strong>❌ إجابة خاطئة.</strong><br>") + item.explain;
+          expDiv.classList.add("show");
+        }
+        listWrap.appendChild(card);
+      }
+
+      if (totalPages > 1) {
+        pager.innerHTML = "";
+        for (let p = 0; p < totalPages; p++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn" + (p === currentPage ? " btn-primary" : "");
+          b.textContent = `${p * pageSize + 1}–${Math.min((p + 1) * pageSize, work.length)}`;
+          b.addEventListener("click", () => {
+            currentPage = p;
+            renderPage();
+            root.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          pager.appendChild(b);
+        }
+      }
+    }
+
+    document.getElementById(`${containerId}-reshuffle`).addEventListener("click", () => {
+      window.initMCQ(containerId, questions, config);
     });
+
+    renderPage();
   };
 
   window.initCodeFill = function (containerId) {

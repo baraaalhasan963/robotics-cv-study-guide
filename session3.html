@@ -371,7 +371,7 @@ th = <input class="blank-input" data-answer="2" placeholder="?" /> * saliency_ma
 
       <!-- 8. MCQ -->
       <section id="mcq" class="card">
-        <h2>8. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>8. بنك أسئلة الأتمتة (MCQ) — 25 سؤالاً بمستوى عالٍ (خيارات عشوائية + تعليل)</h2>
         <div id="s3-mcq"></div>
       </section>
 
@@ -384,6 +384,7 @@ th = <input class="blank-input" data-answer="2" placeholder="?" /> * saliency_ma
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s3.js"></script>
   <script>
     // --- Simulator: Frequency-Tuned Saliency ---
     (function () {
@@ -482,108 +483,7 @@ th = <input class="blank-input" data-answer="2" placeholder="?" /> * saliency_ma
     initCodeFill("s3-fill1");
     initCodeFill("s3-fill2");
 
-    initMCQ("s3-mcq", [
-      {
-        q: "ما هو خرج دالة <code>skimage.segmentation.active_contour</code>؟",
-        options: [
-          "صورة ثنائية (Binary image) بنفس أبعاد الصورة الأصلية",
-          "مصفوفة إحداثيات النقاط التي تمثل خط التقسيم النهائي",
-          "مصفوفة <code>labels</code> بأرقام الكائنات",
-          "قيمة رقمية تمثل مساحة الكائن"
-        ],
-        answer: 1,
-        explain: "تُرجع <code>active_contour</code> إحداثيات المحيط النهائي، لذا نستخدم <code>polygon2mask</code> لتحويلها إلى صورة ثنائية للعرض."
-      },
-      {
-        q: "لماذا أعطى تطبيق <code>Watershed</code> على <code>laplace(image)</code> الخام نتيجة سيئة ومليئة بالقطع الصغيرة؟",
-        options: [
-          "لأن <code>Watershed</code> لا تدعم الصور الرمادية",
-          "لأن <code>Laplace</code> حساس جداً للضجيج ويولد آلاف القيعان المحلية الصغرى مما يسبب Over-segmentation",
-          "لأننا لم نمرر <code>compactness</code>",
-          "لأن <code>markers</code> يجب أن تكون قيمها سالبة"
-        ],
-        answer: 1,
-        explain: "المشتق الثاني (Laplace) يضخم الضجيج في جميع الاتجاهات، فيُنشئ قيعاناً محلية زائفة تؤدي إلى التقسيم المفرط (Over-segmentation)."
-      },
-      {
-        q: "ما هو الحل العملي المستخدم في الجلسة لتحسين نتيجة <code>Laplace</code> قبل <code>Watershed</code>؟",
-        options: [
-          "استخدام <code>LoG</code>: تطبيق <code>gaussian</code> أولاً ثم <code>laplace</code>",
-          "تحويل الصورة إلى <code>HSV</code>",
-          "تقليل عدد النقاط في <code>active_contour</code>",
-          "استخدام <code>mp.opening</code> قبل <code>laplace</code>"
-        ],
-        answer: 0,
-        explain: "مرشح LoG (Laplacian of Gaussian) ينعّم الضجيج أولاً بـ Gaussian ثم يجد الحواف النظيفة بـ Laplace."
-      },
-      {
-        q: "في خوارزمية <code>cv2.grabCut</code>، ماذا تمثل القيمتان <code>0</code> و <code>2</code> في مصفوفة <code>mask</code>؟",
-        options: [
-          "مقدمة مؤكدة ومقدمة محتملة",
-          "خلفية مؤكدة (<code>0</code>) وخلفية محتملة (<code>2</code>)",
-          "حواف أفقية وحواف عمودية",
-          "نقاط ضجيج Salt & Pepper"
-        ],
-        answer: 1,
-        explain: "قيم GrabCut هي: 0=خلفية مؤكدة، 1=مقدمة مؤكدة، 2=خلفية محتملة، 3=مقدمة محتملة."
-      },
-      {
-        q: "في <code>cv2.grabCut</code>، كيف تُعامل الخوارزمية المنطقة الواقعة خارج المستطيل <code>rect</code>؟",
-        options: [
-          "تعتبرها مقدمة مؤكدة",
-          "تعتبرها خلفية بالكامل",
-          "تتجاهلها ولا تعالجها",
-          "تطبق عليها SLIC تلقائياً"
-        ],
-        answer: 1,
-        explain: "كل ما يقع خارج <code>rect</code> يُعامل كخلفية مؤكدة عند التهيئة بـ <code>GC_INIT_WITH_RECT</code>."
-      },
-      {
-        q: "في خوارزمية <code>SLIC</code>، ما تأثير زيادة قيمة المعامل <code>compactness</code>؟",
-        options: [
-          "تصبح الـ Superpixels أكثر انتظاماً وشبه مربعة (تركيز أكبر على القرب المكاني)",
-          "يقل عدد الـ Superpixels إلى النصف",
-          "تتحول الصورة إلى أبيض وأسود",
-          "تزداد حساسية الخوارزمية للضجيج"
-        ],
-        answer: 0,
-        explain: "<code>compactness</code> يوازن بين القرب اللوني والقرب المكاني؛ زيادته تجعل الرقع أكثر انتظاماً ومربعة الشكل."
-      },
-      {
-        q: "إلى أي فضاء لوني تحوّل <code>scikit-image</code> الصورة تلقائياً تحت الغطاء قبل تطبيق <code>SLIC</code>؟",
-        options: ["HSV", "BGR", "CIE LAB", "YUV"],
-        answer: 2,
-        explain: "تحوّل <code>slic</code> الصورة افتراضياً إلى <code>CIE LAB</code> لأن المسافات اللونية فيه متوافقة مع الإدراك البشري."
-      },
-      {
-        q: "في خوارزمية <code>Frequency-Tuned Visual Saliency</code>، كيف نحسب خريطة البروز <code>saliency_map</code>؟",
-        options: [
-          "المسافة الإقليدية (L2 norm) بين الصورة المنعّمة في <code>LAB</code> ومتوسطها اللوني العام",
-          "الفرق بين قناة R وقناة B في RGB",
-          "تطبيق <code>Sobel</code> على قناة Hue فقط",
-          "ضرب الصورة في <code>bgdModel</code>"
-        ],
-        answer: 0,
-        explain: "نحسب <code>np.linalg.norm(smoothed_lab - mean_lab, axis=-1)</code> لقياس مدى اختلاف كل بكسل منعّم عن متوسط الصورة."
-      },
-      {
-        q: "ما هي قيمة العتبة المستخدمة لعزل الكائن البارز من <code>saliency_map</code> في الجلسة؟",
-        options: [
-          "<code>0.5 * saliency_map.max()</code>",
-          "<code>2 * saliency_map.mean()</code>",
-          "<code>filters.threshold_otsu</code>",
-          "<code>0.1</code> ثابتة دائماً"
-        ],
-        answer: 1,
-        explain: "في كود الجلسة: <code>th = 2 * saliency_map.mean()</code> ثم <code>saliency_map > th</code>."
-      },
-      {
-        q: "أي دالة تُستخدم في <code>scikit-image</code> لرسم حدود رقع <code>SLIC</code> فوق الصورة الأصلية؟",
-        options: ["<code>polygon2mask</code>", "<code>mark_boundaries</code>", "<code>regionprops</code>", "<code>grabCut</code>"],
-        answer: 1,
-        explain: "دالة <code>mark_boundaries(img, segments)</code> ترسم حدود التقسيمات فوق الصورة."
-      }
-    ]);
+    initMCQ("s3-mcq", window.Q_S3, { shuffleQuestions: true });
 
     initFlashcards("s3-flashcards", [
       { tag: "Active Contours", front: "ما مدخل ومخرج <code>active_contour</code>؟", back: "المدخل إحداثيات نقاط البداية <code>(N,2)</code>، والمخرج إحداثيات خط التقسيم النهائي (نحوله بـ <code>polygon2mask</code>)." },

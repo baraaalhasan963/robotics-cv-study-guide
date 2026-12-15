@@ -388,7 +388,7 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
 
       <!-- 8. MCQ -->
       <section id="mcq" class="card">
-        <h2>8. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>8. بنك أسئلة الأتمتة (MCQ) — 25 سؤالاً بمستوى عالٍ (خيارات عشوائية + تعليل)</h2>
         <div id="s6-mcq"></div>
       </section>
 
@@ -401,6 +401,7 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s6.js"></script>
   <script>
     // --- Simulator: Learning Curves ---
     (function () {
@@ -476,118 +477,7 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
     initCodeFill("s6-fill1");
     initCodeFill("s6-fill2");
 
-    initMCQ("s6-mcq", [
-      {
-        q: "ما هو الفرق الأساسي بين <code>Validation</code> و <code>Testing</code> في تدريب الشبكات العصبية؟",
-        options: [
-          "لا يوجد فرق بينهما",
-          "يُجرى Validation في نهاية كل Epoch، بينما يُجرى Testing بعد انتهاء جميع الـ Epochs",
-          "يُجرى Testing في نهاية كل Epoch، بينما يُجرى Validation في البداية فقط",
-          "الـ Validation لا يستخدم <code>torch.no_grad()</code>"
-        ],
-        answer: 1,
-        explain: "التحقق (Validation) يُنفذ بعد كل Epoch لمراقبة الأداء واكتشاف Overfitting/Underfitting، أما الاختبار (Testing) فبعد انتهاء التدريب بالكامل."
-      },
-      {
-        q: "أيٌّ مما يلي يُعد مؤشراً واضحاً على حدوث <strong>Overfitting</strong>؟",
-        options: [
-          "ارتفاع كل من Train loss و Validation loss معاً",
-          "استمرار انخفاض Train loss وارتفاع Train accuracy، بينما يرتفع Validation loss أو تتسع الفجوة بين الدقتين",
-          "تساوي دقة التدريب والتحقق عند 90%",
-          "عدم تغير الخسارة منذ الـ Epoch الأول"
-        ],
-        answer: 1,
-        explain: "في Overfitting يحفظ النموذج بيانات التدريب وضجيجها فتكون نتيجته ممتازة عليها، لكنه يفشل في التعميم على بيانات التحقق."
-      },
-      {
-        q: "أي من الإجراءات التالية يُستخدم لعلاج <strong>Underfitting</strong>؟",
-        options: [
-          "زيادة <code>Dropout</code> إلى 0.9",
-          "زيادة تعقيد النموذج أو التدريب لعدد Epochs أكبر",
-          "تقليل حجم الشبكة وحذف طبقات",
-          "إيقاف التدريب مبكراً (Early stopping)"
-        ],
-        answer: 1,
-        explain: "يحدث Underfitting عندما يكون النموذج أبسط من اللازم أو لم يتدرب كفاية، لذا نزيد تعقيده أو عدد الـ Epochs أو نقلل Dropout المفرط."
-      },
-      {
-        q: "لماذا نضيف <code>RandomCrop</code> و <code>RandomHorizontalFlip</code> إلى <code>transform_train</code> فقط وليس إلى <code>transform_test</code>؟",
-        options: [
-          "لزيادة تنوّع بيانات التدريب (Augmentation) وتقليل Overfitting، بينما يجب أن يكون التقييم ثابتاً وعادلاً",
-          "لأن PyTorch تمنع استخدام <code>RandomCrop</code> في الاختبار",
-          "لأن صور الاختبار رمادية",
-          "لتقليل حجم الدفعة <code>batch_size</code>"
-        ],
-        answer: 0,
-        explain: "الـ Augmentation يزيد تنوع التدريب؛ أما التحقق والاختبار فيتطلبان ثباتاً في مدخلات التقييم."
-      },
-      {
-        q: "في PyTorch، ما الترتيب الصحيح للأوامر الثلاثة داخل خطوة التحديث في حلقة التدريب؟",
-        options: [
-          "<code>loss.backward()</code> → <code>optimizer.zero_grad()</code> → <code>optimizer.step()</code>",
-          "<code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>",
-          "<code>optimizer.step()</code> → <code>loss.backward()</code> → <code>optimizer.zero_grad()</code>",
-          "<code>model.eval()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>"
-        ],
-        answer: 1,
-        explain: "نصفّر التدرجات أولاً (<code>zero_grad</code>)، ثم نحسبها (<code>backward</code>)، ثم نحدّث الأوزان (<code>step</code>)."
-      },
-      {
-        q: "في حلقة التحقق (Validation)، لماذا نستخدم <code>with torch.no_grad():</code>؟",
-        options: [
-          "لتفعيل طبقات <code>Dropout</code>",
-          "لإيقاف حساب التدرجات وتوفير الذاكرة وتسريع التحقق",
-          "لتحديث أوزان النموذج",
-          "لتحويل الصور إلى <code>BGR</code>"
-        ],
-        answer: 1,
-        explain: "في مرحلة التحقق لا نحتاج لحساب التدرجات أو تحديث الأوزان، لذا يوفّر <code>torch.no_grad()</code> الذاكرة والوقت."
-      },
-      {
-        q: "عند عرض صورة قادمة من PyTorch Tensor بواسطة <code>plt.imshow</code>، لماذا نكتب <code>image.permute(1, 2, 0)</code>؟",
-        options: [
-          "لأن PyTorch يخزن الصورة بترتيب <code>(C, H, W)</code> بينما Matplotlib يتوقع <code>(H, W, C)</code>",
-          "لتحويل الصورة من RGB إلى BGR",
-          "لعمل تطبيع للقيم بين 0 و 1",
-          "لتدوير الصورة 90 درجة"
-        ],
-        answer: 0,
-        explain: "تنسورات الصور في PyTorch تكون <code>(Channels, Height, Width)</code> بينما دوال العرض تتطلب <code>(Height, Width, Channels)</code>."
-      },
-      {
-        q: "ما هي وظيفة دالة <code>SubsetRandomSampler</code> في <code>get_train_valid_loader</code>؟",
-        options: [
-          "دمج بيانات الاختبار مع التدريب",
-          "تقسيم بيانات التدريب إلى عينات عشوائية منفصلة للتدريب (90%) والتحقق (10%) دون تداخل",
-          "حذف الصور الملونة",
-          "زيادة حجم الدفعة تلقائياً"
-        ],
-        answer: 1,
-        explain: "تضمن <code>SubsetRandomSampler</code> سحب عينات التدريب من <code>train_idx</code> وعينات التحقق من <code>valid_idx</code> بشكل عشوائي ومنفصل."
-      },
-      {
-        q: "متى يتم حفظ أوزان النموذج عبر <code>torch.save(model.state_dict(), ...)</code> في حلقة التحقق؟",
-        options: [
-          "في بداية كل Epoch",
-          "فقط عندما تكون دقة التحقق الحالية أكبر من أعلى دقة سابقة (<code>val_acc &gt; max_acc</code>)",
-          "عند حدوث <code>Overfitting</code>",
-          "قبل حساب دالة الخسارة"
-        ],
-        answer: 1,
-        explain: "نحفظ أفضل نموذج حقق أعلى دقة تحقق حتى نحتفظ بأفضل أوزان قبل أن يبدأ النموذج بالانحراف."
-      },
-      {
-        q: "ما هي دالة الخسارة والمحسّن المستخدمان في الجلسة 6 لتصنيف CIFAR-10؟",
-        options: [
-          "<code>MSELoss</code> و <code>SGD</code>",
-          "<code>CrossEntropyLoss</code> و <code>Adam</code>",
-          "<code>L1Loss</code> و <code>RMSprop</code>",
-          "<code>BCELoss</code> و <code>Adagrad</code>"
-        ],
-        answer: 1,
-        explain: "المهمة تصنيف متعدد الفئات (10 أصناف)، لذا استُخدمت <code>nn.CrossEntropyLoss()</code> مع <code>torch.optim.Adam</code>."
-      }
-    ]);
+    initMCQ("s6-mcq", window.Q_S6, { shuffleQuestions: true });
 
     initFlashcards("s6-flashcards", [
       { tag: "تدريب", front: "<code>Validation</code> vs <code>Testing</code>", back: "Validation بعد كل Epoch؛ Testing مرة واحدة بعد انتهاء كامل التدريب." },

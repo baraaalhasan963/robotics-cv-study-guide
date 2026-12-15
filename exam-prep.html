@@ -26,7 +26,7 @@
         <a href="#cheatsheet">1. ملخص الزبدة للامتحان (Cheat Sheet)</a>
         <a href="#traps">2. أهم 10 فخاخ امتحانية</a>
         <a href="#mock-code">3. تحدي إكمال الكود الشامل</a>
-        <a href="#mock-mcq">4. الامتحان التجريبي الشامل (15 سؤالاً)</a>
+        <a href="#mock-mcq">4. الامتحان التجريبي الشامل (150 سؤالاً)</a>
       </nav>
     </aside>
 
@@ -127,148 +127,23 @@ optimizer.<input class="blank-input" data-answer="step" placeholder="???" />()</
 
       <!-- 4. Mock Exam MCQ -->
       <section id="mock-mcq" class="card">
-        <h2>4. الامتحان التجريبي الشامل (15 سؤال أتمتة من كامل المقرر)</h2>
+        <h2>4. الامتحان التجريبي الشامل (150 سؤال أتمتة صعب من كامل المقرر)</h2>
         <div id="exam-mcq"></div>
       </section>
     </main>
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s1.js"></script>
+  <script src="assets/questions/q_s2.js"></script>
+  <script src="assets/questions/q_s3.js"></script>
+  <script src="assets/questions/q_s4.js"></script>
+  <script src="assets/questions/q_s6.js"></script>
+  <script src="assets/questions/q_extra25.js"></script>
   <script>
     initCodeFill("exam-fill");
 
-    initMCQ("exam-mcq", [
-      {
-        q: "[جلسة 1] ما المشكلة عند تنفيذ <code>cv2.cvtColor(util.img_as_float(img), cv2.COLOR_RGB2HSV)</code>؟",
-        options: [
-          "<code>img_as_float</code> تعيد <code>float64</code> و <code>cvtColor</code> تدعم حتى <code>float32</code> فقط",
-          "<code>cvtColor</code> لا تدعم <code>HSV</code>",
-          "يجب تمرير <code>None</code> كمعامل ثالث",
-          "الصورة يجب أن تكون رمادية"
-        ],
-        answer: 0,
-        explain: "الحل استخدام <code>util.img_as_float32(img)</code>."
-      },
-      {
-        q: "[جلسة 1] أي ترتيب قنوات تستخدمه <code>cv2.imread</code> افتراضياً؟",
-        options: ["RGB", "BGR", "HSV", "LAB"],
-        answer: 1,
-        explain: "OpenCV تقرأ الصور بترتيب <code>BGR</code>."
-      },
-      {
-        q: "[جلسة 1] في فضاء <code>LAB</code>، زيادة القناة <code>B</code> (index 2) تدفع الصورة نحو أي لون؟",
-        options: ["الأحمر", "الأخضر", "الأصفر", "الأزرق"],
-        answer: 2,
-        explain: "المحور <code>B</code> يتدرج من الأزرق (سالب) إلى الأصفر (موجب)."
-      },
-      {
-        q: "[جلسة 2] أي مرشح أكثر نجاحاً في إزالة ضجيج <code>Salt &amp; Pepper</code>؟",
-        options: ["<code>Gaussian</code>", "<code>Median</code>", "<code>Laplace</code>", "<code>Sobel</code>"],
-        answer: 1,
-        explain: "<code>Median</code> يتجاهل القيم المتطرفة (0 و 1) بفعالية."
-      },
-      {
-        q: "[جلسة 2] لماذا ظهرت نتيجة <code>mp.opening(binary, mp.disk(3))</code> سوداء فارغة قبل ملء الثقوب؟",
-        options: [
-          "لأن الحواف كانت أنحف من 3 بكسلات فأزالها الـ Erosion في بداية Opening",
-          "لأن <code>disk(3)</code> أكبر من حجم الصورة",
-          "لأن الصورة لم تكن <code>float64</code>",
-          "لأن Closing حذفتها"
-        ],
-        answer: 0,
-        explain: "Opening تبدأ بالتآكل (Erosion) مما يمحو الحواف الأرق من العنصر البنائي."
-      },
-      {
-        q: "[جلسة 2] في <code>label(img, connectivity=1)</code> ماذا تمثل القيمة <code>1</code>؟",
-        options: ["8-connectivity", "4-connectivity", "2-connectivity", "1-connectivity"],
-        answer: 1,
-        explain: "<code>connectivity=1</code> تعني 4-connectivity و <code>connectivity=2</code> تعني 8-connectivity."
-      },
-      {
-        q: "[جلسة 3] ما وظيفة <code>polygon2mask</code> في تمرين <code>active_contour</code>؟",
-        options: [
-          "حساب التدرج اللوني",
-          "تحويل إحداثيات المحيط الناتجة إلى صورة ثنائية للعرض",
-          "تطبيق فلتر Gaussian",
-          "حساب F1-Score"
-        ],
-        answer: 1,
-        explain: "<code>active_contour</code> ترجع إحداثيات النقاط، و<code>polygon2mask</code> تحولها لقناع ثنائي."
-      },
-      {
-        q: "[جلسة 3] لماذا نستخدم <code>LoG</code> قبل <code>Watershed</code> بدلاً من <code>Laplace</code> مباشرة؟",
-        options: [
-          "لتقليل التقسيم المفرط (Over-segmentation) الناتج عن حساسية Laplace للضجيج",
-          "لزيادة عدد القطع الصغيرة",
-          "لتحويل الصورة إلى RGB",
-          "لتسريع GrabCut"
-        ],
-        answer: 0,
-        explain: "Gaussian ينعّم الضجيج أولاً ثم يكشف Laplace الحواف النظيفة."
-      },
-      {
-        q: "[جلسة 3] في <code>cv2.grabCut</code>، ما هما رقما الخلفية المؤكدة والخلفية المحتملة في <code>mask</code>؟",
-        options: ["<code>1</code> و <code>3</code>", "<code>0</code> و <code>2</code>", "<code>0</code> و <code>1</code>", "<code>2</code> و <code>3</code>"],
-        answer: 1,
-        explain: "<code>0</code> خلفية مؤكدة و <code>2</code> خلفية محتملة."
-      },
-      {
-        q: "[جلسة 4] في واصفات فورييه، ما الذي يجعل الواصف ثابتاً ضد تغير الحجم (Scale invariant)؟",
-        options: [
-          "الطرح من <code>centroid</code>",
-          "القسمة على <code>spectrum[0]</code>",
-          "تحويل الصورة إلى <code>HSV</code>",
-          "استخدام <code>gabor</code>"
-        ],
-        answer: 1,
-        explain: "القسمة على التردد الصفري <code>spectrum[0]</code> تزيل أثر معامل التكبير."
-      },
-      {
-        q: "[جلسة 4] في بنك مرشحات غابور (3 ترددات × 4 اتجاهات) مع حساب <code>mean</code> و <code>std</code> لكل استجابة، ما طول متجه الميزات الناتج؟",
-        options: ["12", "24", "7", "32"],
-        answer: 1,
-        explain: "<code>3 × 4 = 12</code> مرشحاً، ولكل مرشح نستخرج قيمتين (<code>mean</code> و <code>std</code>)، إذن <code>12 × 2 = 24</code>."
-      },
-      {
-        q: "[جلسة 4] ما هو تعريف مرشح غابور (Gabor Filter)؟",
-        options: [
-          "موجة جيبية مضروبة بغلاف غاوسي",
-          "مشتق ثانٍ مع عتبة Otsu",
-          "مصفوفة تكرارات رمادية",
-          "تحويل فورييه للمسافة الشعاعية"
-        ],
-        answer: 0,
-        explain: "مرشح غابور يجمع بين موجة جيبية موجهة وغلاف غاوسي لالتقاط التردد والاتجاه."
-      },
-      {
-        q: "[جلسة 6] إذا ارتفع <code>Validation loss</code> بينما استمر <code>Train loss</code> بالانخفاض، فما المشكلة؟",
-        options: ["Underfitting", "Overfitting", "نقص في F1-Score", "خطأ في permute"],
-        answer: 1,
-        explain: "هذا هو المؤشر الكلاسيكي للـ Overfitting (حفظ بيانات التدريب وضعف التعميم)."
-      },
-      {
-        q: "[جلسة 6] ما وظيفة <code>with torch.no_grad():</code> في حلقة التحقق (Validation)؟",
-        options: [
-          "تفعيل Dropout",
-          "إيقاف حساب التدرجات لتوفير الذاكرة وتسريع التحقق",
-          "تصفير الأوزان",
-          "تحديث الأوزان"
-        ],
-        answer: 1,
-        explain: "في مرحلة التحقق لا نحدث الأوزان، لذا يوقف <code>torch.no_grad()</code> تتبّع التدرجات."
-      },
-      {
-        q: "[جلسة 6] ما الترتيب الصحيح لخطوات التحديث في حلقة التدريب في PyTorch؟",
-        options: [
-          "<code>loss.backward()</code> → <code>optimizer.zero_grad()</code> → <code>optimizer.step()</code>",
-          "<code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>",
-          "<code>optimizer.step()</code> → <code>loss.backward()</code> → <code>optimizer.zero_grad()</code>",
-          "<code>torch.save()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code>"
-        ],
-        answer: 1,
-        explain: "نصفّر التدرجات أولاً، ثم نحسبها بالانتشار الخلفي، ثم نحدّث الأوزان."
-      }
-    ]);
+    initMCQ("exam-mcq", [...window.Q_S1, ...window.Q_S2, ...window.Q_S3, ...window.Q_S4, ...window.Q_S6, ...window.Q_EXTRA25], { shuffleQuestions: true, pageSize: 25 });
   </script>
 </body>
 </html>

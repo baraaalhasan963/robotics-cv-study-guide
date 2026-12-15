@@ -288,7 +288,7 @@ descriptor = spectrum[1:n_coefficients + 1] / spectrum[<input class="blank-input
 
       <!-- 6. MCQ -->
       <section id="mcq" class="card">
-        <h2>6. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>6. بنك أسئلة الأتمتة (MCQ) — 25 سؤالاً بمستوى عالٍ (خيارات عشوائية + تعليل)</h2>
         <div id="s4-mcq"></div>
       </section>
 
@@ -301,6 +301,7 @@ descriptor = spectrum[1:n_coefficients + 1] / spectrum[<input class="blank-input
   </div>
 
   <script src="assets/app.js"></script>
+  <script src="assets/questions/q_s4.js"></script>
   <script>
     // --- Simulator: Fourier Radial Signature & Gabor Kernel ---
     (function () {
@@ -389,113 +390,7 @@ descriptor = spectrum[1:n_coefficients + 1] / spectrum[<input class="blank-input
     initCodeFill("s4-fill1");
     initCodeFill("s4-fill2");
 
-    initMCQ("s4-mcq", [
-      {
-        q: "في واصفات فورييه للشكل (طريقة مركز الثقل)، ما الذي يحقق الثبات ضد تغيّر الحجم (Scale invariance)؟",
-        options: [
-          "أخذ مركز الثقل <code>centroid</code>",
-          "قسمة معاملات فورييه على قيمة التردد الصفري <code>spectrum[0]</code>",
-          "تحويل الصورة إلى فضاء <code>LAB</code>",
-          "تكميم الصورة إلى 8 مستويات"
-        ],
-        answer: 1,
-        explain: "تكبير الشكل يضرب جميع المسافات الشعاعية ومعاملات فورييه بنفس العامل، لذا تبقى النسبة <code>spectrum[k] / spectrum[0]</code> ثابتة."
-      },
-      {
-        q: "ما هما القيدان اللذان لا يستطيع واصف فورييه (المدروس في الجلسة) الحفاظ عليهما؟",
-        options: [
-          "الموقع والدوران",
-          "الحجم الفعلي (Absolute size) والتمييز عن الصورة المعكوسة بالمرآة (Mirror image)",
-          "نقطة البداية والضجيج",
-          "عدد العينات والاتجاه"
-        ],
-        answer: 1,
-        explain: "التطبيع بـ <code>spectrum[0]</code> يلغي الحجم الفعلي، وأخذ القيمة المطلقة يلغي الطور فلا يفرق بين الشكل وصورته بالمرآة."
-      },
-      {
-        q: "لماذا نعيد أخذ العينات على طول محيط الشكل بأطوال قوس متساوية (<code>n_samples=128</code>)؟",
-        options: [
-          "ليكون لكل شكل نفس عدد العينات عند حساب التحويل",
-          "لزيادة حجم الصورة",
-          "لتحويل الشكل إلى مثلث",
-          "لتطبيق مرشح غابور عليه"
-        ],
-        answer: 0,
-        explain: "إعادة أخذ العينات بأطوال قوس متساوية تضمن أن يكون لكل الأشكال نفس عدد نقاط البصمة الشعاعية."
-      },
-      {
-        q: "مما يتكوّن مرشح غابور (Gabor Filter) رياضياً؟",
-        options: [
-          "مشتق ثانٍ مضروب بعتبة Otsu",
-          "موجة جيبية مضروبة بغلاف غاوسي (Sinusoidal wave × Gaussian envelope)",
-          "مصفوفة تكرارات رمادية",
-          "تحويل فورييه لمحيط الشكل"
-        ],
-        answer: 1,
-        explain: "مرشح غابور هو موجة جيبية موجهة مضروبة بغلاف غاوسي، ويستجيب لتردد مكاني واتجاه محددين."
-      },
-      {
-        q: "إذا استخدمنا 3 ترددات و 4 اتجاهات في بنك غابور، وحسبنا <code>mean</code> و <code>std</code> لكل استجابة، فما طول متجه الميزات الناتج؟",
-        options: ["12", "24", "7", "40"],
-        answer: 1,
-        explain: "لدينا <code>3 × 4 = 12</code> مرشحاً، ولكل مرشح نستخرج قيمتين (<code>mean</code> و <code>std</code>)، إذن <code>12 × 2 = 24</code>."
-      },
-      {
-        q: "في دالة <code>centroid_fourier_descriptor</code>، لماذا نستبعد <code>spectrum[0]</code> من المتجه المُرجَع؟",
-        options: [
-          "لأنه يمثل الضجيج عالي التردد",
-          "لأنه التردد الصفري ويُستخدم فقط للتطبيع (القسمة عليه لتحقيق Scale invariance)",
-          "لأنه دائماً يساوي صفراً",
-          "لأنه خاص بمرشح غابور"
-        ],
-        answer: 1,
-        explain: "التردد الصفري <code>spectrum[0]</code> يمثل متوسط نصف القطر، ويُستخدم للتطبيع ثم يُستبعد من الميزات المُرجعة."
-      },
-      {
-        q: "ما هما القيمتان اللتان تعيدهما دالة <code>skimage.filters.gabor(image, frequency, theta)</code>؟",
-        options: [
-          "<code>(mean, std)</code>",
-          "<code>(real, imaginary)</code> ثم نحسب المطال عبر <code>np.hypot(real, imaginary)</code>",
-          "<code>(x, y)</code> إحداثيات المركز",
-          "<code>(hist, bin_centers)</code>"
-        ],
-        answer: 1,
-        explain: "تعيد دالة <code>gabor</code> مصفوفة الاستجابة الحقيقية والتخيلية، ونحسب المطال عبر <code>np.hypot</code>."
-      },
-      {
-        q: "لماذا نأخذ القيم المطلقة <code>np.abs(np.fft.rfft(radial_signature))</code> في واصف فورييه؟",
-        options: [
-          "لتحقيق الثبات ضد الدوران المستوي ونقطة البداية على المحيط",
-          "لتسريع رسم الصورة في Matplotlib",
-          "لتحويل الصورة من RGB إلى LAB",
-          "لإزالة مركز الثقل"
-        ],
-        answer: 0,
-        explain: "الدوران أو تغيير نقطة البداية يسبّب إزاحة طورية فقط، وأخذ المطال <code>np.abs</code> يلغي الطور فيحقق الثبات."
-      },
-      {
-        q: "لماذا يُفضّل حساب واصف غابور على منطقة الكائن المقسّمة (ROI) بدلاً من الصورة الكاملة عند وجود خلفية؟",
-        options: [
-          "لأن دالة <code>gabor</code> لا تعمل على الصور الكاملة",
-          "لأن استجابات الخلفية قد تطغى على استجابة الكائن وتشوّه الواصف",
-          "لتقليل عدد الترددات تلقائياً",
-          "لأن الخلفية تحوي قيماً سالبة"
-        ],
-        answer: 1,
-        explain: "إذا طغت الخلفية على المنطقة المدروسة، ستعكس قيم <code>mean</code> و<code>std</code> نسيج الخلفية بدلاً من الكائن."
-      },
-      {
-        q: "أي من هذه الجمل صحيحة عن المقارنة بين واصفات غابور وواصفات الشكل؟",
-        options: [
-          "غابور بديل كامل لواصفات الشكل",
-          "غابور مفيدة عندما يكون اتجاه النسيج ومقياسه مهمين، وليست بديلاً عن واصفات الشكل",
-          "غابور تعمل على الأقنعة الثنائية فقط",
-          "واصفات فورييه تصف النسيج الداخلي بدقة عالية"
-        ],
-        answer: 1,
-        explain: "تصف غابور النسيج والاتجاه، بينما تصف واصفات فورييه حدود الشكل الخارجي."
-      }
-    ]);
+    initMCQ("s4-mcq", window.Q_S4, { shuffleQuestions: true });
 
     initFlashcards("s4-flashcards", [
       { tag: "Fourier", front: "لماذا نقسم على <code>spectrum[0]</code>؟", back: "لتحقيق الثبات ضد الحجم (Scale invariance)، ثم يُحذف <code>spectrum[0]</code> من المتجه." },
