@@ -28,18 +28,17 @@
         <a href="#intro">1. ما هو الواصف (Descriptor)؟</a>
         <a href="#fourier">2. واصفات فورييه للشكل (Fourier)</a>
         <a href="#gabor">3. مرشحات غابور للنسيج (Gabor)</a>
-        <a href="#glcm">4. مصفوفة GLCM للنسيج المحلي</a>
-        <a href="#sim-s4">5. محاكي تفاعلي: Fourier &amp; Gabor</a>
-        <a href="#code-fill">6. تمارين إكمال الكود (عملي)</a>
-        <a href="#mcq">7. بنك أسئلة الأتمتة (MCQ)</a>
-        <a href="#flashcards">8. بطاقات المراجعة السريعة</a>
+        <a href="#sim-s4">4. محاكي تفاعلي: Fourier &amp; Gabor</a>
+        <a href="#code-fill">5. تمارين إكمال الكود (عملي)</a>
+        <a href="#mcq">6. بنك أسئلة الأتمتة (MCQ)</a>
+        <a href="#flashcards">7. بطاقات المراجعة السريعة</a>
       </nav>
     </aside>
 
     <main>
       <section class="hero">
         <h1>الجلسة 4: واصفات الشكل والنسيج (Shape &amp; Texture Descriptors)</h1>
-        <p>تحويل الكائنات والمناطق إلى متجهات ميزات (Feature Vectors) باستخدام ثلاث عائلات أساسية: <strong>واصفات فورييه</strong> للشكل، <strong>مرشحات غابور</strong> للنسيج والاتجاه، و<strong>مصفوفة GLCM</strong> للعلاقات الإحصائية بين البكسلات المتجاورة.</p>
+        <p>تحويل الكائنات والمناطق إلى متجهات ميزات (Feature Vectors) باستخدام عائلتين أساسيتين: <strong>واصفات فورييه (Fourier Descriptors)</strong> للشكل، و<strong>مرشحات غابور (Gabor Filters)</strong> للنسيج والاتجاه.</p>
       </section>
 
       <!-- 1. Intro -->
@@ -164,65 +163,9 @@ def gabor_descriptor(image):
         </div>
       </section>
 
-      <!-- 4. GLCM -->
-      <section id="glcm" class="card">
-        <h2>4. مصفوفة التواجد المشترك للرمادي (GLCM)</h2>
-        <p>تحسب مصفوفة <strong>GLCM (Gray-Level Co-occurrence Matrix)</strong> عدد مرات ظهور أزواج من مستويات الرمادي الكمّاة عند إزاحة محددة تُعرّف بـ<strong>مسافة (Distance)</strong> و<strong>زاوية (Angle)</strong>.</p>
-
-        <div class="code-block">
-          <div class="code-header"><span>Python — GLCM Quantization &amp; Properties</span><button class="copy-btn" type="button">Copy</button></div>
-          <pre><code>glcm_levels = 8
-glcm_distances = [1, 3]
-glcm_angles = [0, np.pi / 4, np.pi / 2, 3 * np.pi / 4]
-glcm_properties = ["contrast", "dissimilarity", "homogeneity", "energy", "correlation"]
-
-def glcm_descriptor(image):
-    # تكميم الصورة من [0, 1] إلى 8 مستويات رمادية (0..7)
-    quantized = np.floor(np.clip(image, 0, 1) * (glcm_levels - 1)).astype(np.uint8)
-    matrix = graycomatrix(
-        quantized,
-        distances=glcm_distances,
-        angles=glcm_angles,
-        levels=glcm_levels,
-        symmetric=True,
-        normed=True,
-    )
-    return np.concatenate([
-        graycoprops(matrix, prop).ravel()
-        for prop in glcm_properties
-    ])  # الطول الكلي = 2 distances × 4 angles × 5 properties = 40 قيمة</code></pre>
-        </div>
-        <details class="code-anatomy" open>
-          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
-              <tbody>
-                <tr><td><code>np.floor(np.clip(image,0,1)*(levels-1)).astype(np.uint8)</code></td><td><code>numpy</code></td><td>تكمّم القيم العشرية [0, 1] إلى أعداد صحيحة من <code>0</code> إلى <code>7</code>.</td><td><code>graycomatrix</code> تشترط قيماً صحيحة موجبة أصغر من <code>levels</code>.</td></tr>
-                <tr><td><code>graycomatrix(quantized, distances, angles, levels, symmetric=True, normed=True)</code></td><td><code>skimage.feature</code></td><td>تحسب مصفوفة التواجد المشترك بأبعاد <code>(levels, levels, len(dist), len(angles))</code>.</td><td><code>symmetric=True</code> (لا يهم الترتيب i→j أو j→i)، <code>normed=True</code> (تحويلها لاحتمالات مجموعها 1).</td></tr>
-                <tr><td><code>graycoprops(matrix, prop).ravel()</code></td><td><code>skimage.feature</code></td><td>تحسب الإحصائية المطلوبة وتسطّح مصفوفتها <code>(2, 4)</code> إلى 8 قيم.</td><td>الخصائص المتاحة: <code>contrast</code>, <code>dissimilarity</code>, <code>homogeneity</code>, <code>energy</code>, <code>correlation</code>, <code>ASM</code>.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الخاصية (<code>graycoprops</code>)</th><th>متى تزداد قيمتها؟</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>contrast</code> &amp; <code>dissimilarity</code></td><td>تزدادان عندما تختلف قيم البكسلات المتجاورة بشدة (نسيج خشن/متباين).</td></tr>
-              <tr><td><code>homogeneity</code></td><td>تزداد عندما تتشابه قيم البكسلات المتجاورة (نسيج ناعم/متجانس).</td></tr>
-              <tr><td><code>energy</code> &amp; <code>correlation</code></td><td>تقيسان الانتظام التكراري والارتباط الخطي بين الأزواج المتجاورة.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 5. Interactive Simulator -->
+      <!-- 4. Interactive Simulator -->
       <section id="sim-s4" class="card">
-        <h2>5. محاكي تفاعلي: البصمة الشعاعية لفورييه ونواة مرشح غابور</h2>
+        <h2>4. محاكي تفاعلي: البصمة الشعاعية لفورييه ونواة مرشح غابور</h2>
         <div class="sim-box">
           <div class="sim-controls">
             <div class="control-group">
@@ -255,9 +198,9 @@ def glcm_descriptor(image):
         </div>
       </section>
 
-      <!-- 6. Code Fill -->
+      <!-- 5. Code Fill -->
       <section id="code-fill" class="card">
-        <h2>6. تمارين إكمال فراغات الكود (تحضير للامتحان العملي)</h2>
+        <h2>5. تمارين إكمال فراغات الكود (تحضير للامتحان العملي)</h2>
 
         <div id="s4-fill1" class="sim-box">
           <h3>التمرين 1: استخراج واصف فورييه للشكل</h3>
@@ -287,15 +230,14 @@ descriptor = spectrum[1:n_coefficients + 1] / spectrum[<input class="blank-input
         </div>
 
         <div id="s4-fill2" class="sim-box">
-          <h3>التمرين 2: واصف غابور و GLCM</h3>
+          <h3>التمرين 2: بناء واصف مرشحات غابور (Gabor Filter Bank)</h3>
           <div class="code-block">
             <div class="code-header"><span>Python — Fill in the blanks</span></div>
-            <pre><code>real, imaginary = <input class="blank-input" data-answer="gabor" placeholder="???" />(image, frequency=frequency, theta=theta)
-magnitude = np.<input class="blank-input" data-answer="hypot" placeholder="???" />(real, imaginary)
-features.extend([magnitude.mean(), magnitude.<input class="blank-input" data-answer="std" placeholder="???" />()])
-
-matrix = <input class="blank-input" data-answer="graycomatrix" placeholder="???" />(quantized, distances=[1, 3], angles=glcm_angles, levels=8, symmetric=True, normed=True)
-stats = <input class="blank-input" data-answer="graycoprops" placeholder="???" />(matrix, "contrast")</code></pre>
+            <pre><code>for frequency in gabor_frequencies:
+    for theta in gabor_orientations:
+        real, imaginary = <input class="blank-input" data-answer="gabor" placeholder="???" />(image, frequency=frequency, theta=theta)
+        magnitude = np.<input class="blank-input" data-answer="hypot" placeholder="???" />(real, imaginary)
+        features.extend([magnitude.<input class="blank-input" data-answer="mean" placeholder="???" />(), magnitude.<input class="blank-input" data-answer="std" placeholder="???" />()])</code></pre>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn btn-primary check-fill-btn" type="button">تحقق من الحل</button>
@@ -306,23 +248,23 @@ stats = <input class="blank-input" data-answer="graycoprops" placeholder="???" /
           <div class="solution-box">
             <strong>شرح الحل:</strong>
             <ul>
-              <li><code>gabor</code> تعيد الجزء الحقيقي والتخيلي، ونحسب المطال عبر <code>np.hypot</code>.</li>
+              <li><code>gabor</code> تعيد الجزء الحقيقي والتخيلي للاستجابة عند التردد والاتجاه المحددين.</li>
+              <li><code>np.hypot(real, imaginary)</code> تحسب المطال الكلي للاستجابة.</li>
               <li>نلخص خريطة الاستجابة بالمتوسط <code>mean()</code> والانحراف المعياري <code>std()</code>.</li>
-              <li><code>graycomatrix</code> تبني مصفوفة التواجد المشترك و<code>graycoprops</code> تستخرج الإحصائيات.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- 7. MCQ -->
+      <!-- 6. MCQ -->
       <section id="mcq" class="card">
-        <h2>7. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
+        <h2>6. بنك أسئلة الأتمتة (MCQ) — 10 أسئلة امتحانية</h2>
         <div id="s4-mcq"></div>
       </section>
 
-      <!-- 8. Flashcards -->
+      <!-- 7. Flashcards -->
       <section id="flashcards" class="card">
-        <h2>8. بطاقات المراجعة السريعة (Flashcards)</h2>
+        <h2>7. بطاقات المراجعة السريعة (Flashcards)</h2>
         <div id="s4-flashcards"></div>
       </section>
     </main>
@@ -469,38 +411,48 @@ stats = <input class="blank-input" data-answer="graycoprops" placeholder="???" /
         explain: "لدينا <code>3 × 4 = 12</code> مرشحاً، ولكل مرشح نستخرج قيمتين (<code>mean</code> و <code>std</code>)، إذن <code>12 × 2 = 24</code>."
       },
       {
-        q: "ماذا تحسب مصفوفة <code>GLCM</code>؟",
+        q: "في دالة <code>centroid_fourier_descriptor</code>، لماذا نستبعد <code>spectrum[0]</code> من المتجه المُرجَع؟",
         options: [
-          "مسافة كل نقطة حدودية عن مركز الثقل",
-          "عدد مرات ظهور أزواج من مستويات الرمادي الكمّاة عند مسافة وزاوية محددتين",
-          "متوسط ألوان RGB في الصورة",
-          "مواقع الحواف الحادة فقط"
+          "لأنه يمثل الضجيج عالي التردد",
+          "لأنه التردد الصفري ويُستخدم فقط للتطبيع (القسمة عليه لتحقيق Scale invariance)",
+          "لأنه دائماً يساوي صفراً",
+          "لأنه خاص بمرشح غابور"
         ],
         answer: 1,
-        explain: "تعدّ GLCM تكرار تجاور أزواج من قيم الرمادي عند إزاحة محددة (<code>distance</code> و <code>angle</code>)."
+        explain: "التردد الصفري <code>spectrum[0]</code> يمثل متوسط نصف القطر، ويُستخدم للتطبيع ثم يُستبعد من الميزات المُرجعة."
       },
       {
-        q: "في إحصائيات <code>graycoprops</code>، أي خاصية تزداد عندما تتشابه قيم البكسلات المتجاورة؟",
-        options: ["<code>contrast</code>", "<code>dissimilarity</code>", "<code>homogeneity</code>", "لا شيء مما سبق"],
-        answer: 2,
-        explain: "<code>homogeneity</code> (التجانس) ترتفع عند تشابه البكسلات المتجاورة، بينما ترتفع <code>contrast</code> و <code>dissimilarity</code> عند اختلافها."
-      },
-      {
-        q: "في كود الجلسة لـ <code>GLCM</code> (2 مسافات، 4 زوايا، 5 خصائص)، ما طول متجه الميزات الناتج؟",
-        options: ["11", "20", "40", "8"],
-        answer: 2,
-        explain: "<code>2 distances × 4 angles × 5 properties = 40</code> قيمة."
-      },
-      {
-        q: "لماذا تم تكميم (Quantize) الصورة إلى 8 مستويات رمادية (<code>glcm_levels = 8</code>) قبل استدعاء <code>graycomatrix</code>؟",
+        q: "ما هما القيمتان اللتان تعيدهما دالة <code>skimage.filters.gabor(image, frequency, theta)</code>؟",
         options: [
-          "لأن <code>graycomatrix</code> تتطلب صوراً ملونة",
-          "لتبسيط حجم المصفوفة (8×8 بدل 256×256) مع الحفاظ على أنماط النسيج",
-          "لتحويل الصورة إلى <code>float64</code>",
-          "لزيادة عدد الزوايا تلقائياً"
+          "<code>(mean, std)</code>",
+          "<code>(real, imaginary)</code> ثم نحسب المطال عبر <code>np.hypot(real, imaginary)</code>",
+          "<code>(x, y)</code> إحداثيات المركز",
+          "<code>(hist, bin_centers)</code>"
         ],
         answer: 1,
-        explain: "التكميم إلى عدد أقل من المستويات (مثل 8) يقلل حجم مصفوفة التواجد المشترك ويجعل الإحصائيات أكثر استقراراً."
+        explain: "تعيد دالة <code>gabor</code> مصفوفة الاستجابة الحقيقية والتخيلية، ونحسب المطال عبر <code>np.hypot</code>."
+      },
+      {
+        q: "لماذا نأخذ القيم المطلقة <code>np.abs(np.fft.rfft(radial_signature))</code> في واصف فورييه؟",
+        options: [
+          "لتحقيق الثبات ضد الدوران المستوي ونقطة البداية على المحيط",
+          "لتسريع رسم الصورة في Matplotlib",
+          "لتحويل الصورة من RGB إلى LAB",
+          "لإزالة مركز الثقل"
+        ],
+        answer: 0,
+        explain: "الدوران أو تغيير نقطة البداية يسبّب إزاحة طورية فقط، وأخذ المطال <code>np.abs</code> يلغي الطور فيحقق الثبات."
+      },
+      {
+        q: "لماذا يُفضّل حساب واصف غابور على منطقة الكائن المقسّمة (ROI) بدلاً من الصورة الكاملة عند وجود خلفية؟",
+        options: [
+          "لأن دالة <code>gabor</code> لا تعمل على الصور الكاملة",
+          "لأن استجابات الخلفية قد تطغى على استجابة الكائن وتشوّه الواصف",
+          "لتقليل عدد الترددات تلقائياً",
+          "لأن الخلفية تحوي قيماً سالبة"
+        ],
+        answer: 1,
+        explain: "إذا طغت الخلفية على المنطقة المدروسة، ستعكس قيم <code>mean</code> و<code>std</code> نسيج الخلفية بدلاً من الكائن."
       },
       {
         q: "أي من هذه الجمل صحيحة عن المقارنة بين واصفات غابور وواصفات الشكل؟",
@@ -521,9 +473,9 @@ stats = <input class="blank-input" data-answer="graycoprops" placeholder="???" /
       { tag: "Fourier", front: "ما الذي يزيله استخدام مركز الثقل <code>centroid</code>؟", back: "يزيل الاعتماد على الموقع (Translation invariance)." },
       { tag: "Gabor", front: "المعاملان الأساسيان في <code>gabor(img, frequency, theta)</code>", back: "<code>frequency</code> (التردد المكاني) و <code>theta</code> (الاتجاه)." },
       { tag: "Gabor", front: "كيف نلخص خريطة استجابة غابور؟", back: "بحساب <code>mean</code> و <code>std</code> لمطال الاستجابة <code>np.hypot(real, imaginary)</code>." },
-      { tag: "GLCM", front: "الإحصائيات الخمس في <code>graycoprops</code>", back: "<code>contrast</code>, <code>dissimilarity</code>, <code>homogeneity</code>, <code>energy</code>, <code>correlation</code>." },
-      { tag: "GLCM", front: "<code>contrast</code> مقابل <code>homogeneity</code>", back: "<code>contrast</code> تزداد عند اختلاف البكسلات المتجاورة؛ <code>homogeneity</code> تزداد عند تشابهها." },
-      { tag: "GLCM", front: "فائدة <code>symmetric=True, normed=True</code>", back: "تجعل مصفوفة GLCM متناظرة ومطبّعة إلى احتمالات مما يحقق ثباتاً ضد حجم الصورة." }
+      { tag: "Fourier", front: "القيود التي لا يحفظها واصف فورييه", back: "لا يحفظ الحجم الفعلي (Absolute size) ولا يميّز الشكل عن صورته بالمرآة (Mirror image)." },
+      { tag: "Fourier", front: "دور <code>measure.find_contours</code>", back: "استخراج إحداثيات الحدود من القناع الثنائي قبل إعادة أخذ 128 عينة متساوية القوس." },
+      { tag: "Gabor", front: "ما هما خرجا دالة <code>gabor(...)</code>؟", back: "الجزء الحقيقي <code>real</code> والتخيلي <code>imaginary</code>، ونحسب المطال بـ <code>np.hypot(real, imaginary)</code>." }
     ]);
   </script>
 </body>

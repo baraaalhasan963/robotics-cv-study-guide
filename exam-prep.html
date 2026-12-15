@@ -33,7 +33,7 @@
     <main>
       <section class="hero">
         <h1>🎯 صفحة المراجعة المركزة والامتحان التجريبي الشامل</h1>
-        <p>تغطي جميع الجلسات المطلوبة للامتحان: <strong>الجلسة 1، الجلسة 2، الجلسة 3، الجلسة 4 (بدون Superpixels)، والجلسة 6</strong> (الجلسة 5 محذوفة).</p>
+        <p>تغطي جميع الجلسات المطلوبة للامتحان: <strong>الجلسة 1، الجلسة 2، الجلسة 3، الجلسة 4 (Fourier و Gabor فقط)، والجلسة 6</strong> (الجلسة 5 محذوفة).</p>
       </section>
 
       <!-- 1. Cheat Sheet -->
@@ -65,8 +65,8 @@
                 <td>استخدم <code>LoG</code> (<code>laplace(gaussian(...))</code>) لمنع Over-segmentation في Watershed. في GrabCut: <code>0,2</code> خلفية و<code>1,3</code> مقدمة. في Saliency العتبة <code>2 * mean</code>.</td>
               </tr>
               <tr>
-                <td><strong>الجلسة 4</strong><br />الشكل والنسيج (دون Superpixels)</td>
-                <td><code>find_contours</code>, <code>np.fft.rfft</code>, <code>gabor</code>, <code>graycomatrix</code>, <code>graycoprops</code></td>
+                <td><strong>الجلسة 4</strong><br />الشكل والنسيج (Fourier و Gabor فقط)</td>
+                <td><code>find_contours</code>, <code>np.fft.rfft</code>, <code>gabor</code>, <code>np.hypot</code></td>
                 <td>واصف فورييه: <code>centroid</code> للموقع، <code>/spectrum[0]</code> للحجم، <code>np.abs</code> للدوران (لا يحفظ الحجم الفعلي ولا يفرق عن المرآة). غابور: موجة جيبية × غلاف غاوسي.</td>
               </tr>
               <tr>
@@ -90,7 +90,7 @@
           <li><code>active_contour</code> في <code>skimage</code> تأخذ إحداثيات وتعيد إحداثيات (ليست Binary Mask)، ونحولها بـ <code>polygon2mask</code>.</li>
           <li><code>SLIC</code> تحول الصورة تلقائياً تحت الغطاء إلى <code>CIE LAB</code>، وزيادة <code>compactness</code> تجعل الرقع مربعة أكثر.</li>
           <li>واصف فورييه بطول <code>n_coefficients</code> يبدأ من <code>spectrum[1:n+1]</code> (لأن <code>spectrum[0]</code> للتطبيع فقط).</li>
-          <li>في <code>GLCM</code>: زيادة <code>homogeneity</code> تعني تشابه البكسلات المتجاورة، وزيادة <code>contrast</code> تعني اختلافها.</li>
+          <li>في <code>gabor(image, frequency, theta)</code>: تُرجع الدالة زوجاً <code>(real, imaginary)</code> ونحسب المطال عبر <code>np.hypot(real, imaginary)</code> ثم <code>mean</code> و<code>std</code>.</li>
           <li>في PyTorch: <code>image.permute(1, 2, 0)</code> ضرورية عند العرض لأن PyTorch يخزن <code>(C, H, W)</code>.</li>
           <li>مقياس <code>F1-Score</code> هو الأنسب عند <strong>عدم توازن الأصناف (Imbalanced datasets)</strong> لأنه يوازن بين Precision و Recall.</li>
         </ol>
@@ -224,10 +224,10 @@ optimizer.<input class="blank-input" data-answer="step" placeholder="???" />()</
         explain: "القسمة على التردد الصفري <code>spectrum[0]</code> تزيل أثر معامل التكبير."
       },
       {
-        q: "[جلسة 4] أي خاصية في <code>graycoprops</code> تزداد كلما كانت البكسلات المتجاورة متشابهة؟",
-        options: ["<code>contrast</code>", "<code>dissimilarity</code>", "<code>homogeneity</code>", "لا شيء"],
-        answer: 2,
-        explain: "<code>homogeneity</code> تقيس التجانس وتزداد عند تشابه الجيران."
+        q: "[جلسة 4] في بنك مرشحات غابور (3 ترددات × 4 اتجاهات) مع حساب <code>mean</code> و <code>std</code> لكل استجابة، ما طول متجه الميزات الناتج؟",
+        options: ["12", "24", "7", "32"],
+        answer: 1,
+        explain: "<code>3 × 4 = 12</code> مرشحاً، ولكل مرشح نستخرج قيمتين (<code>mean</code> و <code>std</code>)، إذن <code>12 × 2 = 24</code>."
       },
       {
         q: "[جلسة 4] ما هو تعريف مرشح غابور (Gabor Filter)؟",
