@@ -97,6 +97,38 @@ transform_validation = transforms.Compose([
           <li>نستخدم <code>SubsetRandomSampler</code> لتقسيم بيانات التدريب إلى 90% للتدريب و 10% (<code>valid_size=0.1</code>) للتحقق بحجم دفعة <code>batch_size=128</code>.</li>
         </ul>
 
+        <div class="code-block">
+          <div class="code-header"><span>Python — Loading CIFAR-10 &amp; Building DataLoaders</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>trainset = torchvision.datasets.CIFAR10(root="/home/ossama", train=True, download=True, transform=transform_train)
+validset = torchvision.datasets.CIFAR10(root="/home/ossama", train=True, download=True, transform=transform_validation)
+testset  = torchvision.datasets.CIFAR10(root="/home/ossama", train=False, download=True, transform=transform_test)
+
+def get_train_valid_loader(trainset, validset, batch_size, random_seed, valid_size=0.1, shuffle=True):
+    num_train = len(trainset)
+    indices = list(range(num_train))
+    split = int(np.floor(valid_size * num_train))
+    if shuffle:
+        np.random.seed(random_seed)
+        np.random.shuffle(indices)
+    train_idx, valid_idx = indices[split:], indices[:split]
+    train_loader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, sampler=SubsetRandomSampler(train_idx))
+    valid_loader = torch.utils.data.DataLoader(validset, batch_size=batch_size, sampler=SubsetRandomSampler(valid_idx))
+    return (train_loader, valid_loader)</code></pre>
+        </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>torchvision.datasets.CIFAR10(root, train=True, download=True, transform=...)</code></td><td><code>torchvision.datasets</code></td><td>تحمّل مجموعة بيانات CIFAR-10 (60,000 صورة في 10 أصناف).</td><td><code>train=True</code> (50,000 صورة تدريب/تحقق)، <code>train=False</code> (10,000 صورة اختبار).</td></tr>
+                <tr><td><code>SubsetRandomSampler(indices)</code></td><td><code>torch.utils.data.sampler</code></td><td>يأخذ عينات عشوائية من مجموعة فرعية محددة من الفهارس دون خلطها مع الباقي.</td><td>يضمن عدم تداخل صور التدريب (90%) مع صور التحقق (10%).</td></tr>
+                <tr><td><code>torch.utils.data.DataLoader(..., batch_size=128)</code></td><td><code>torch.utils.data</code></td><td>يقسم البيانات إلى دفعات (Batches) لتغذية الشبكة بها.</td><td>عند تمرير <code>sampler</code> لا نمرر <code>shuffle=True</code> لأن الـ Sampler يتولى الترتيب.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
         <figure class="figure">
           <img src="assets/s6/s6_p6_2.png" alt="CIFAR-10 sample batch" />
           <figcaption>عينة من صور <code>CIFAR-10</code> (10 أصناف). عند العرض في Matplotlib نستخدم <code>image.permute(1, 2, 0)</code> لأن PyTorch يخزن القنوات أولاً <code>(C, H, W)</code>.</figcaption>
@@ -315,6 +347,40 @@ for epoch in range(num_epochs):
           </table>
         </div>
         <p><strong>تفسير قيم F1:</strong> ممتاز (<code>0.9 - 1.0</code>)، جيد (<code>0.7 - 0.9</code>)، مقبول (<code>0.5 - 0.7</code>)، ضعيف (<code>&lt; 0.5</code>).</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Python — Confusion Matrix &amp; Class-wise F1 Score</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>from sklearn.metrics import confusion_matrix, f1_score
+import seaborn as sns
+
+model.eval()
+preds, true_labels = [], []
+with torch.no_grad():
+    for data, labels in testloader:
+        data, labels = data.to('cuda'), labels.to('cuda')
+        outputs = model(data)
+        _, predicted = torch.max(outputs.data, 1)
+        preds.extend(predicted.cpu().numpy())
+        true_labels.extend(labels.cpu().numpy())
+
+cm = confusion_matrix(true_labels, preds)
+f1 = f1_score(true_labels, preds, average=None)
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')</code></pre>
+        </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>predicted.cpu().numpy()</code></td><td><code>torch.Tensor</code></td><td>تنقل التنسور من ذاكرة كرت الشاشة (GPU) إلى المعالج (CPU) ثم تحوله لمصفوفة NumPy.</td><td>ضرورية لأن مكتبة <code>sklearn</code> لا تقبل تنسورات GPU مباشرة.</td></tr>
+                <tr><td><code>confusion_matrix(true_labels, preds)</code></td><td><code>sklearn.metrics</code></td><td>تبني مصفوفة <code>10×10</code> تقارن التسميات الحقيقية بالتوقعات.</td><td>القطر الرئيسي يمثل التوقعات الصحيحة.</td></tr>
+                <tr><td><code>f1_score(true_labels, preds, average=None)</code></td><td><code>sklearn.metrics</code></td><td>تحسب مقياس F1 لكل صنف على حدة.</td><td><code>average='macro'</code> أو <code>'weighted'</code> تعطي رقماً واحداً إجمالياً؛ <code>None</code> تعطي 10 قيم.</td></tr>
+                <tr><td><code>sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')</code></td><td><code>seaborn</code></td><td>ترسم المصفوفة كخريطة حرارية مع كتابة الأعداد الصحيحة (<code>fmt='d'</code>) داخل الخانات.</td><td><code>annot=True</code> لإظهار الأرقام، <code>fmt='d'</code> لتنسيق الأعداد الصحيحة.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
       <!-- 8. s6-student Fill-in-the-blanks -->

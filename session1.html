@@ -244,6 +244,30 @@ image_hsv_rgb = color.hsv2rgb(image_hsv)</code></pre>
           </ul>
         </div>
 
+        <div class="code-block">
+          <div class="code-header"><span>Python — LAB Color Space Manipulation</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>image_lab = color.rgb2lab(image_flt)
+image_lab[:, :, 0] = np.clip(image_lab[:, :, 0] + 56, -100, 100) # تعديل الإضاءة L
+image_lab[:, :, 1] = np.clip(image_lab[:, :, 1] + 56, -100, 100) # تعديل المحور A (أخضر ↔ أحمر)
+image_lab[:, :, 2] = np.clip(image_lab[:, :, 2] + 56, -100, 100) # تعديل المحور B (أزرق ↔ أصفر)
+image_lab_rgb = color.lab2rgb(image_lab)
+plt.imshow(image_lab_rgb)
+plt.axis("off")</code></pre>
+        </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>color.rgb2lab(image_flt)</code></td><td><code>skimage.color</code></td><td>تحول الصورة من RGB [0..1] إلى فضاء CIE LAB الإدراكي.</td><td>تتطلب مصفوفة عشرية في [0, 1] أو uint8.</td></tr>
+                <tr><td><code>np.clip(..., -100, 100)</code></td><td><code>numpy</code></td><td>تقص القيم ضمن النطاق <code>[-100, 100]</code> المناسب لقنوات LAB.</td><td>بعكس <code>RGB</code> و<code>HSV</code> التي تقع في <code>[0, 1]</code>.</td></tr>
+                <tr><td><code>color.lab2rgb(image_lab)</code></td><td><code>skimage.color</code></td><td>تعيد الصورة إلى RGB لعرضها في <code>plt.imshow</code>.</td><td>قد تقص القيم الخارجة عن الطيف اللوني تلقائياً.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
         <div class="grid-3">
           <figure class="figure">
             <img src="assets/s1/s1_p7_6.png" alt="LAB L+56" />

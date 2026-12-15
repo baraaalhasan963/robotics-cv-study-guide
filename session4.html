@@ -56,6 +56,36 @@
         <p>تعتمد <strong>طريقة مركز الثقل (Centroid Method)</strong> على تتبّع حدود الكائن وحساب المسافة بين مركز الثقل وكل نقطة على الحدود (<code>radial_signature</code>)، ثم أخذ تحويل فورييه المتقطع (DFT) لهذه الإشارة أحادية البعد.</p>
 
         <div class="code-block">
+          <div class="code-header"><span>Python — Creating Binary Masks &amp; Testing Rotation/Scale</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code>from skimage import draw, transform
+
+disk_mask = np.zeros((100, 100), dtype=bool)
+rr, cc = draw.disk((50, 50), 31, shape=disk_mask.shape)
+disk_mask[rr, cc] = True
+
+triangle_mask = np.zeros_like(disk_mask)
+rr, cc = draw.polygon([15, 82, 82], [50, 18, 82], shape=triangle_mask.shape)
+triangle_mask[rr, cc] = True
+
+# تدوير وتكبير القناع الثنائي مع الحفاظ على القيم الثنائية (order=0)
+triangle_rotated = transform.rotate(triangle_mask.astype(float), angle=37, order=0, preserve_range=True) &gt; 0.5
+triangle_scaled  = transform.rescale(triangle_mask.astype(float), 1.4, order=0, preserve_range=True, anti_aliasing=False) &gt; 0.5</code></pre>
+        </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>draw.disk((50, 50), 31, shape=...)</code></td><td><code>skimage.draw</code></td><td>تُرجع إحداثيات الصفوف والأعمدة <code>(rr, cc)</code> لقرص ممتلئ مركزه <code>(50,50)</code> ونصف قطره <code>31</code>.</td><td>بديلها للمضلعات: <code>draw.polygon(r_coords, c_coords, shape=...)</code>.</td></tr>
+                <tr><td><code>transform.rotate(..., order=0, preserve_range=True)</code></td><td><code>skimage.transform</code></td><td>تدوّر القناع بزاوية 37° مع استيفاء الجار الأقرب (<code>order=0</code>) لعدم تشويه القيم الثنائية.</td><td><code>order=0</code> (Nearest-neighbor) ضروري للأقنعة؛ <code>order=1</code> (Bilinear) يخلق قيماً رمادية على الحواف.</td></tr>
+                <tr><td><code>transform.rescale(..., 1.4, anti_aliasing=False)</code></td><td><code>skimage.transform</code></td><td>تكبّر القناع بنسبة 1.4x دون تنعيم الحواف (<code>anti_aliasing=False</code>).</td><td>مقارنة نتيجتها بـ <code>&gt; 0.5</code> تعيدها لقناع <code>bool</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="code-block">
           <div class="code-header"><span>Python — Centroid Fourier Descriptor</span><button class="copy-btn" type="button">Copy</button></div>
           <pre><code>def centroid_fourier_descriptor(mask, n_samples=128, n_coefficients=32):
     # 1. استخراج الحدود وأخذ أطول محيط
