@@ -357,6 +357,35 @@ code {
   font-size: 0.82rem;
 }
 
+/* Detailed Line-by-Line Code Anatomy */
+details.code-anatomy {
+  margin: -0.5rem 0 1.25rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+}
+details.code-anatomy summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.95rem;
+  user-select: none;
+}
+details.code-anatomy[open] summary {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+details.code-anatomy table {
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+details.code-anatomy td code {
+  font-size: 0.84em;
+}
+
 .copy-btn {
   background: rgba(255,255,255,0.1);
   color: #e2e8f0;

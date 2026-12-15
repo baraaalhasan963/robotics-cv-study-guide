@@ -70,6 +70,22 @@ transform_validation = transforms.Compose([
                          std=[0.2023, 0.1994, 0.2010])
 ])</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>transforms.Compose([...])</code></td><td><code>torchvision.transforms</code></td><td>تربط سلسلة تحويلات لتطبيقها بالترتيب على كل صورة.</td><td>تبدأ عادةً بتحويلات PIL وتنتهي بـ <code>ToTensor</code> ثم <code>Normalize</code>.</td></tr>
+                <tr><td><code>transforms.RandomCrop(32, padding=4)</code></td><td><code>torchvision.transforms</code></td><td>تضيف إطاراً 4 بكسلات ثم تقص مربعاً عشوائياً <code>32×32</code> (Data Augmentation).</td><td>تُستخدم في التدريب فقط لتنويع موقع الكائن.</td></tr>
+                <tr><td><code>transforms.Resize((227, 227))</code></td><td><code>torchvision.transforms</code></td><td>تغيّر أبعاد الصورة لتتناسب مع مدخل الشبكة (AlexNet).</td><td>تُطبق في التدريب والتحقق والاختبار.</td></tr>
+                <tr><td><code>transforms.RandomHorizontalFlip()</code></td><td><code>torchvision.transforms</code></td><td>تقلب الصورة أفقياً باحتمال <code>p=0.5</code> افتراضياً.</td><td>يمكن تعديل الاحتمال مثلاً <code>p=0.3</code>.</td></tr>
+                <tr><td><code>transforms.ToTensor()</code></td><td><code>torchvision.transforms</code></td><td>تحوّل صورة PIL من <code>(H, W, C)</code> [0..255] إلى Tensor <code>(C, H, W)</code> [0..1].</td><td>خطوة إلزامية قبل إدخال الصورة إلى PyTorch.</td></tr>
+                <tr><td><code>transforms.Normalize(mean, std)</code></td><td><code>torchvision.transforms</code></td><td>تطبّع كل قناة: <code>(x - mean) / std</code> باستخدام متوسط وانحراف CIFAR-10.</td><td>تسرّع تقارب التدريب وتُستخدم بنفس القيم في Train/Val/Test.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
       <!-- 2. Dataset & DataLoader -->
@@ -197,6 +213,23 @@ transform_validation = transforms.Compose([
         x = self.linear1(x); x = self.linear2(x); x = self.linear3(x)
         return x</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>super(Model, self).__init__()</code></td><td><code>torch.nn.Module</code></td><td>تهيّئ الصنف الأب <code>nn.Module</code> لتسجيل الطبقات والأوزان تلقائياً.</td><td>إلزامية في كل شبكة PyTorch.</td></tr>
+                <tr><td><code>nn.Conv2d(in_c, out_c, kernel_size, stride, padding)</code></td><td><code>torch.nn</code></td><td>طبقة التفافية ثنائية الأبعاد تستخرج خرائط الميزات.</td><td><code>in_c</code> (قنوات الدخل، 3 للـ RGB)، <code>out_c</code> (عدد الفلاتر)، <code>stride</code> (الخطوة)، <code>padding</code> (الحشو).</td></tr>
+                <tr><td><code>nn.BatchNorm2d(num_features)</code></td><td><code>torch.nn</code></td><td>تطبّع خرج الطبقة الالتفافية لتسريع التدريب واستقراره.</td><td>تأخذ عدد قنوات الخرج؛ تتصرف بشكل مختلف بين <code>model.train()</code> و <code>model.eval()</code>.</td></tr>
+                <tr><td><code>nn.ReLU()</code></td><td><code>torch.nn</code></td><td>دالة التفعيل غير الخطية <code>max(0, x)</code>.</td><td>بدائلها: <code>LeakyReLU</code>، <code>GELU</code>، <code>Sigmoid</code>.</td></tr>
+                <tr><td><code>nn.MaxPool2d(kernel_size=3, stride=2)</code></td><td><code>torch.nn</code></td><td>تقلص الأبعاد المكانية بأخذ القيمة العظمى في كل نافذة <code>3×3</code>.</td><td>بديلها: <code>nn.AvgPool2d</code>.</td></tr>
+                <tr><td><code>nn.Dropout(0.5)</code></td><td><code>torch.nn</code></td><td>تطفئ 50% من العصبونات عشوائياً أثناء التدريب لمنع <code>Overfitting</code>.</td><td>تتوقف تلقائياً عند استدعاء <code>model.eval()</code>.</td></tr>
+                <tr><td><code>x.reshape(x.size(0), -1)</code></td><td><code>torch.Tensor</code></td><td>تسطّح التنسور من <code>(B, 256, 6, 6)</code> إلى <code>(B, 9216)</code> قبل <code>nn.Linear</code>.</td><td><code>x.size(0)</code> هو حجم الدفعة <code>batch_size</code>، و<code>-1</code> يحسب الباقي تلقائياً.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
 
       <!-- 6. Training Loop -->
@@ -226,6 +259,21 @@ for epoch in range(num_epochs):
             max_acc = val_acc
             torch.save(model.state_dict(), os.path.join(path, f'epoch-{epoch}_Val_acc-{val_acc}.pt'))</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>nn.CrossEntropyLoss()</code></td><td><code>torch.nn</code></td><td>دالة الخسارة للتصنيف متعدد الفئات (تطبق LogSoftmax + NLLLoss داخلياً).</td><td>للتصنيف الثنائي نستخدم <code>BCEWithLogitsLoss</code>، وللانحدار <code>MSELoss</code>.</td></tr>
+                <tr><td><code>torch.optim.Adam(model.parameters(), lr=0.001)</code></td><td><code>torch.optim</code></td><td>خوارزمية التحسين لتحديث أوزان النموذج بمعدل تعلم <code>0.001</code>.</td><td>بدائلها: <code>SGD</code>، <code>RMSprop</code>، <code>AdamW</code>.</td></tr>
+                <tr><td><code>torch.max(outputs.data, 1)</code></td><td><code>torch</code></td><td>تستخرج أعلى قيمة ومؤشرها (رقم الصنف المتوقع) على طول بُعد الأصناف <code>dim=1</code>.</td><td>ترجع <code>(values, indices)</code>؛ نأخذ <code>pred</code> فقط.</td></tr>
+                <tr><td><code>zero_grad()</code> → <code>backward()</code> → <code>step()</code></td><td>دورة التدريب في <code>PyTorch</code></td><td>تصفّر التدرجات، تحسبها بالانتشار الخلفي، وتحدّث الأوزان.</td><td>نسيان <code>zero_grad()</code> يراكم التدرجات ويفسد التدريب.</td></tr>
+                <tr><td><code>torch.save(model.state_dict(), path)</code></td><td><code>torch</code></td><td>تحفظ أوزان النموذج فقط (أخف وأكثر أماناً من حفظ الكائن كله).</td><td>للتحميل لاحقاً: <code>model.load_state_dict(torch.load(path))</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="callout trap">
           <span class="callout-title">⚠️ فخّان مهمان في PyTorch:</span>

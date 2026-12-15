@@ -65,6 +65,19 @@ gray = util.img_as_float(data.coins())
 g_gray   = util.random_noise(gray, mode='gaussian', var=0.01, mean=0.05)
 snp_gray = util.random_noise(gray, mode='s&amp;p', amount=0.03)</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>import skimage.morphology as mp</code></td><td><code>skimage</code></td><td>استيراد أدوات المورفولوجيا باسم مختصر <code>mp</code>.</td><td>توفر <code>disk</code>، <code>opening</code>، <code>closing</code>، <code>remove_small_holes</code>، <code>footprint_rectangle</code>.</td></tr>
+                <tr><td><code>from skimage.measure import label, regionprops</code></td><td><code>skimage.measure</code></td><td>استيراد دوال ترقيم الكتل المتصلة وحساب خصائصها.</td><td><code>label</code> ترقم الكتل، <code>regionprops</code> تستخرج المساحة والمحيط و<code>centroid</code>.</td></tr>
+                <tr><td><code>util.random_noise(gray, mode=...)</code></td><td><code>skimage.util</code></td><td>تضيف ضجيجاً اصطناعياً وتُرجع صورة <code>float64</code> في [0, 1].</td><td><code>mode</code>: <code>'gaussian'</code> (مع <code>mean, var</code>)، <code>'s&amp;p'</code> (مع <code>amount</code>)، <code>'salt'</code>، <code>'pepper'</code>، <code>'poisson'</code>، <code>'speckle'</code>، <code>'localvar'</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="table-wrap">
           <table>
@@ -110,6 +123,19 @@ prewitt_gray = filters.prewitt(gray)
 # Laplace: المشتق الثاني (نستخدم clip(0,1) لأن القيم قد تتجاوز النطاق)
 laplace_gray = filters.laplace(gray).clip(0, 1)</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>filters.sobel(gray)</code></td><td><code>skimage.filters</code></td><td>تحسب مقدار التدرج (المشتق الأول) بدمج <code>sobel_h</code> و <code>sobel_v</code>.</td><td>يمكن استدعاء <code>filters.sobel_h</code> (أفقي) أو <code>filters.sobel_v</code> (عمودي) بشكل منفصل.</td></tr>
+                <tr><td><code>filters.prewitt(gray)</code></td><td><code>skimage.filters</code></td><td>مشابهة لـ Sobel بأوزان متساوية (1 بدلاً من 2 في المركز).</td><td>تعمل على صور 2D؛ أقل وزناً للبكسل المركزي من Sobel.</td></tr>
+                <tr><td><code>filters.laplace(gray).clip(0, 1)</code></td><td><code>skimage.filters</code></td><td>تحسب المشتق الثاني في جميع الاتجاهات معاً، وتقص القيم السالبة/الزائدة.</td><td>المعامل <code>ksize=3</code> افتراضياً؛ النتيجة قد تحوي قيماً سالبة عند الانتقالات لذا نستخدم <code>.clip(0, 1)</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <figure class="figure">
           <img src="assets/s2/s2_p4_2.png" alt="Edge detection with noise" />
@@ -145,6 +171,19 @@ msnp_gray_1 = filters.median(snp_gray, mp.footprint_rectangle([3, 3]))
 msnp_gray_2 = filters.median(snp_gray, mp.footprint_rectangle([5, 5]))
 msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>filters.gaussian(g_gray, sigma=0.5)</code></td><td><code>skimage.filters</code></td><td>ينعّم الصورة بمتوسط غاوسي موزون لتقليل الضجيج الحبيبي.</td><td>كلما زادت <code>sigma</code> (مثلاً 0.5 ← 2.5) زاد التنعيم وفقدت الصورة الحدة.</td></tr>
+                <tr><td><code>mp.footprint_rectangle([3, 3])</code></td><td><code>skimage.morphology</code></td><td>تنشئ نافذة مستطيلة/مربعة (Structuring Element) لمرشح Median.</td><td>بدائلها: <code>mp.disk(r)</code> أو <code>mp.square</code> (قديمة). زيادة الحجم (3 ← 7) تزيل ضجيجاً أكبر لكنها تطمس التفاصيل.</td></tr>
+                <tr><td><code>filters.median(snp_gray, footprint)</code></td><td><code>skimage.filters</code></td><td>تستبدل كل بكسل بالوسيط الحسابي لجيرانه ضمن النافذة.</td><td>ممتازة ضد <code>s&amp;p</code> لأن القيم المتطرفة (0 و 1) تقع على أطراف الترتيب ولا تؤثر في الوسيط.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <figure class="figure">
           <img src="assets/s2/s2_p6_3.png" alt="Noise removal comparison" />
@@ -175,6 +214,18 @@ msnp_gray_3 = filters.median(snp_gray, mp.footprint_rectangle([7, 7]))</code></p
           <pre><code>threshold_gray_gauss = sobel_degauss &gt; filters.threshold_otsu(sobel_degauss)
 threshold_gray_snp   = sobel_desnp   &gt; filters.threshold_otsu(sobel_desnp)</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>filters.threshold_otsu(img)</code></td><td><code>skimage.filters</code></td><td>تحسب رقمياً قيمة العتبة المثلى التي تفصل البكسلات لفئتين (أدنى تباين داخلي).</td><td>خوارزميات بديلة: <code>threshold_li</code>، <code>threshold_local</code>، <code>threshold_sauvola</code>.</td></tr>
+                <tr><td><code>img &gt; threshold</code></td><td>مقارنة <code>NumPy</code></td><td>تحول المصفوفة إلى صورة منطقية ثنائية (<code>bool</code>: <code>True</code> للحواف و <code>False</code> للخلفية).</td><td>تُستخدم مباشرة في دوال <code>morphology</code> و <code>label</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <figure class="figure">
           <img src="assets/s2/s2_p8_5.png" alt="Otsu thresholding" />
@@ -257,6 +308,20 @@ for prop in props:
     ax.plot(x, y, "ro", markersize=8)
     ax.text(x + 3, y, f"ID: {prop.label}", color="white")</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>label(binary, connectivity=1)</code></td><td><code>skimage.measure</code></td><td>تعطي كل كتلة متصلة رقماً صحيحاً فريداً (<code>1, 2, ...</code>) والخلفية <code>0</code>.</td><td><code>connectivity=1</code> (4 جيران)، <code>connectivity=2</code> (8 جيران — تقلل عدد الكتل المنفصلة).</td></tr>
+                <tr><td><code>label_4.max()</code></td><td><code>numpy.ndarray</code></td><td>تُرجع أعلى رقم معرف وهو يساوي عدد الكتل المكتشفة.</td><td>إذا كانت الصورة كلها سوداء يُرجع <code>0</code>.</td></tr>
+                <tr><td><code>regionprops(label_4)</code></td><td><code>skimage.measure</code></td><td>تحسب قائمة كائنات تحتوي على خصائص كل كتلة مرقمة.</td><td>من أهم خصائص <code>prop</code>: <code>centroid</code>، <code>label</code>، <code>area</code>، <code>bbox</code>.</td></tr>
+                <tr><td><code>ax.plot(x, y, "ro")</code></td><td><code>matplotlib</code></td><td>ترسم دائرة حمراء (<code>r</code> = red, <code>o</code> = circle) عند مركز كل كتلة.</td><td>يجب تمرير <code>(x, y)</code> أي <code>(col, row)</code> بعكس ترتيب <code>prop.centroid</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="grid-2">
           <figure class="figure">
@@ -292,6 +357,19 @@ se_5 = mp.disk(5)
 open_1  = mp.opening(threshold_gray_snp, se_1)   # Erosion ثم Dilation
 close_1 = mp.closing(threshold_gray_snp, se_1)   # Dilation ثم Erosion</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>mp.disk(r)</code></td><td><code>skimage.morphology</code></td><td>تنشئ عنصراً بنائياً دائرياً بنصف قطر <code>r</code> بكسل.</td><td>أشكال أخرى: <code>mp.footprint_rectangle</code>، <code>mp.diamond</code>.</td></tr>
+                <tr><td><code>mp.opening(img, se)</code></td><td><code>skimage.morphology</code></td><td>تطبّق <code>erosion</code> ثم <code>dilation</code> لإزالة النقاط الصغيرة المعزولة.</td><td>إذا كان الكائن أنحف من قطر <code>se</code>، يمحوه التآكل بالكامل!</td></tr>
+                <tr><td><code>mp.closing(img, se)</code></td><td><code>skimage.morphology</code></td><td>تطبّق <code>dilation</code> ثم <code>erosion</code> لوصل الفجوات وسد الثقوب الصغيرة.</td><td>تحافظ على الحجم العام للكائن وتغلق الانقطاعات في حوافه.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <figure class="figure">
           <img src="assets/s2/s2_p12_8.png" alt="Morphology before filling holes" />
@@ -320,6 +398,17 @@ close_3 = mp.closing(holes_filled, mp.disk(3))
 label_4 = label(close_3, connectivity=1)
 label_8 = label(close_3, connectivity=2)</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>mp.remove_small_holes(img, connectivity=2, max_size=1024)</code></td><td><code>skimage.morphology</code></td><td>تملأ أي ثقب أسود محاط بحدود بيضاء إذا كانت مساحته ≤ <code>max_size</code>.</td><td>الافتراضي <code>max_size=64</code> و <code>connectivity=1</code>؛ نظيرتها لإزالة النقاط البيضاء المعزولة هي <code>mp.remove_small_objects</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <figure class="figure">
           <img src="assets/s2/s2_p14_9.png" alt="Morphology after filling holes" />

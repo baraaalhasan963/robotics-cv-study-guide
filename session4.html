@@ -77,6 +77,21 @@
     spectrum = np.abs(np.fft.rfft(radial_signature))
     return spectrum[1:n_coefficients + 1] / spectrum[0]</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>measure.find_contours(mask.astype(float), 0.5)</code></td><td><code>skimage.measure</code></td><td>تستخرج جميع المنحنيات الحدودية عند مستوى العتبة <code>0.5</code>.</td><td>نأخذ <code>max(contours, key=len)</code> لاختيار المحيط الخارجي الرئيسي وتجاهل الثقوب الصغيرة.</td></tr>
+                <tr><td><code>np.vstack((contour, contour[0]))</code></td><td><code>numpy</code></td><td>تكرر أول نقطة في النهاية لضمان إغلاق المحيط تماماً.</td><td><code>np.diff</code> و <code>np.cumsum</code> تحسبان طول القوس التراكمي حول المحيط.</td></tr>
+                <tr><td><code>np.interp(positions, arc_length, ...)</code></td><td><code>numpy</code></td><td>تعيد أخذ <code>n_samples=128</code> نقطة بمسافات قوس متساوية عبر الاستيفاء الخطي.</td><td>تضمن أن جميع الأشكال (بغض النظر عن حجمها) تملك 128 عينة.</td></tr>
+                <tr><td><code>np.argwhere(mask).mean(axis=0)</code></td><td><code>numpy</code></td><td>تجد إحداثيات جميع البكسلات <code>True</code> ثم تحسب متوسطها (مركز الثقل).</td><td>تزيل الاعتماد على موقع الكائن في الصورة.</td></tr>
+                <tr><td><code>np.abs(np.fft.rfft(radial_signature))</code></td><td><code>numpy.fft</code></td><td>تحسب تحويل فورييه السريع للأعداد الحقيقية وتأخذ المطال فقط.</td><td><code>rfft</code> تتجاهل الترددات السالبة المكررة؛ <code>spectrum[0]</code> للتطبيع و<code>[1:n+1]</code> للواصف.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="grid-2">
           <figure class="figure">
@@ -123,6 +138,19 @@ def gabor_descriptor(image):
             features.extend([magnitude.mean(), magnitude.std()])
     return np.asarray(features)  # الطول الكلي = 3 * 4 * 2 = 24 ميزة</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>gabor(image, frequency=..., theta=...)</code></td><td><code>skimage.filters</code></td><td>تطبق مرشح غابور وتعيد مصفوفتين: الجزء الحقيقي <code>real</code> والتخيلي <code>imaginary</code>.</td><td><code>frequency</code> (التردد المكاني بالدورات/بكسل)، <code>theta</code> (الاتجاه بالراديان).</td></tr>
+                <tr><td><code>np.hypot(real, imaginary)</code></td><td><code>numpy</code></td><td>تحسب المطال الكلي <code>sqrt(real² + imaginary²)</code> عند كل بكسل.</td><td>تكافئ <code>np.sqrt(real**2 + imaginary**2)</code> لكنها أكثر أماناً عددياً.</td></tr>
+                <tr><td><code>features.extend([mean, std])</code></td><td>قائمة Python</td><td>تضيف المتوسط والانحراف المعياري لاستجابة كل مرشح إلى متجه الميزات.</td><td>طول المتجه النهائي = <code>len(freq) × len(theta) × 2</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="grid-2">
           <figure class="figure">
@@ -164,6 +192,19 @@ def glcm_descriptor(image):
         for prop in glcm_properties
     ])  # الطول الكلي = 2 distances × 4 angles × 5 properties = 40 قيمة</code></pre>
         </div>
+        <details class="code-anatomy" open>
+          <summary>🔍 تشريح الكود تعليمة بتعليمة</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>التعليمة</th><th>المصدر</th><th>ماذا تفعل؟</th><th>الحالات / المعاملات الممكنة</th></tr></thead>
+              <tbody>
+                <tr><td><code>np.floor(np.clip(image,0,1)*(levels-1)).astype(np.uint8)</code></td><td><code>numpy</code></td><td>تكمّم القيم العشرية [0, 1] إلى أعداد صحيحة من <code>0</code> إلى <code>7</code>.</td><td><code>graycomatrix</code> تشترط قيماً صحيحة موجبة أصغر من <code>levels</code>.</td></tr>
+                <tr><td><code>graycomatrix(quantized, distances, angles, levels, symmetric=True, normed=True)</code></td><td><code>skimage.feature</code></td><td>تحسب مصفوفة التواجد المشترك بأبعاد <code>(levels, levels, len(dist), len(angles))</code>.</td><td><code>symmetric=True</code> (لا يهم الترتيب i→j أو j→i)، <code>normed=True</code> (تحويلها لاحتمالات مجموعها 1).</td></tr>
+                <tr><td><code>graycoprops(matrix, prop).ravel()</code></td><td><code>skimage.feature</code></td><td>تحسب الإحصائية المطلوبة وتسطّح مصفوفتها <code>(2, 4)</code> إلى 8 قيم.</td><td>الخصائص المتاحة: <code>contrast</code>, <code>dissimilarity</code>, <code>homogeneity</code>, <code>energy</code>, <code>correlation</code>, <code>ASM</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <div class="table-wrap">
           <table>
