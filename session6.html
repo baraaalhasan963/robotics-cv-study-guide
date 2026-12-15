@@ -91,7 +91,7 @@ transform_validation = transforms.Compose([
       <!-- 2. Dataset & DataLoader -->
       <section id="loaders" class="card">
         <h2>2. تقسيم البيانات: Training / Validation / Test</h2>
-        <p>تتبع عملية التدريب المسار: <strong>Training ← Validation ← Testing</strong>.</p>
+        <p>تتبع عملية التدريب المسار: <strong class="ltr">Training → Validation → Testing</strong>.</p>
         <ul>
           <li><strong>الفرق الجوهري بين Validation و Testing:</strong> يُجرى <code>Validation</code> في نهاية <strong>كل Epoch</strong> لمراقبة جودة التدريب واكتشاف الـ Overfitting/Underfitting مبكراً، بينما يُجرى <code>Testing</code> <strong>بعد انتهاء جميع الـ Epochs</strong> لتقييم النموذج النهائي على بيانات لم يرها أبداً.</li>
           <li>نستخدم <code>SubsetRandomSampler</code> لتقسيم بيانات التدريب إلى 90% للتدريب و 10% (<code>valid_size=0.1</code>) للتحقق بحجم دفعة <code>batch_size=128</code>.</li>
@@ -213,7 +213,7 @@ def get_train_valid_loader(trainset, validset, batch_size, random_seed, valid_si
       <section id="cnn" class="card">
         <h2>5. معمارية الشبكة العصبية الالتفافية (<code>Model(nn.Module)</code>)</h2>
         <p>تتكوّن الشبكة من <strong>5 طبقات التفافية</strong> (<code>Conv2d</code>) و <strong>3 طبقات كاملة الاتصال</strong> (<code>Linear</code>)، مرتبة داخل حاويات <code>nn.Sequential</code> بالتسلسل القياسي:</p>
-        <p class="ltr" style="text-align:center; font-weight:700;">Conv2d → BatchNorm2d → ReLU → MaxPool2d (في المجموعات 1, 2, 5)</p>
+        <p style="text-align:center; font-weight:700;"><span class="ltr">Conv2d → BatchNorm2d → ReLU → MaxPool2d</span> (في المجموعات 1, 2, 5)</p>
 
         <div class="code-block">
           <div class="code-header"><span>Python — CNN Architecture (AlexNet-style for 227×227)</span><button class="copy-btn" type="button">Copy</button></div>
@@ -302,13 +302,13 @@ for epoch in range(num_epochs):
                 <tr><td><code>nn.CrossEntropyLoss()</code></td><td><code>torch.nn</code></td><td>دالة الخسارة للتصنيف متعدد الفئات (تطبق LogSoftmax + NLLLoss داخلياً).</td><td>للتصنيف الثنائي نستخدم <code>BCEWithLogitsLoss</code>، وللانحدار <code>MSELoss</code>.</td></tr>
                 <tr><td><code>torch.optim.Adam(model.parameters(), lr=0.001)</code></td><td><code>torch.optim</code></td><td>خوارزمية التحسين لتحديث أوزان النموذج بمعدل تعلم <code>0.001</code>.</td><td>بدائلها: <code>SGD</code>، <code>RMSprop</code>، <code>AdamW</code>.</td></tr>
                 <tr><td><code>torch.max(outputs.data, 1)</code></td><td><code>torch</code></td><td>تستخرج أعلى قيمة ومؤشرها (رقم الصنف المتوقع) على طول بُعد الأصناف <code>dim=1</code>.</td><td>ترجع <code>(values, indices)</code>؛ نأخذ <code>pred</code> فقط.</td></tr>
-                <tr><td><code>zero_grad()</code> → <code>backward()</code> → <code>step()</code></td><td>دورة التدريب في <code>PyTorch</code></td><td>تصفّر التدرجات، تحسبها بالانتشار الخلفي، وتحدّث الأوزان.</td><td>نسيان <code>zero_grad()</code> يراكم التدرجات ويفسد التدريب.</td></tr>
+                <tr><td><span class="ltr"><code>zero_grad()</code> → <code>backward()</code> → <code>step()</code></span></td><td>دورة التدريب في <code>PyTorch</code></td><td>تصفّر التدرجات، تحسبها بالانتشار الخلفي، وتحدّث الأوزان.</td><td>نسيان <code>zero_grad()</code> يراكم التدرجات ويفسد التدريب.</td></tr>
                 <tr><td><code>torch.save(model.state_dict(), path)</code></td><td><code>torch</code></td><td>تحفظ أوزان النموذج فقط (أخف وأكثر أماناً من حفظ الكائن كله).</td><td>للتحميل لاحقاً: <code>model.load_state_dict(torch.load(path))</code>.</td></tr>
               </tbody>
             </table>
           </div>
         </details>
-        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>هيّئ <code>criterion = nn.CrossEntropyLoss()</code> و<code>optimizer = torch.optim.Adam(model.parameters(), lr=...)</code> وانقل النموذج والبيانات لـ <code>cuda</code> إذا توفرت.</li><li>في حلقة التدريب نفّذ بالترتيب: <code>outputs = model(images)</code> ← <code>loss = criterion(...)</code> ← <code>optimizer.zero_grad()</code> ← <code>loss.backward()</code> ← <code>optimizer.step()</code>.</li><li>في نهاية كل Epoch افتح <code>with torch.no_grad():</code> على <code>validloader</code>، واحفظ <code>model.state_dict()</code> عبر <code>torch.save</code> فقط إذا تحسنت <code>val_acc &gt; max_acc</code>.</li></ol></div>
+        <div class="thinking-steps"><span class="thinking-steps-title">🧠 خطوات التفكير والكتابة (كيف تكتب هذا الكود في الامتحان؟)</span><ol><li>هيّئ <code>criterion = nn.CrossEntropyLoss()</code> و<code>optimizer = torch.optim.Adam(model.parameters(), lr=...)</code> وانقل النموذج والبيانات لـ <code>cuda</code> إذا توفرت.</li><li>في حلقة التدريب نفّذ بالترتيب: <span class="ltr"><code>outputs = model(images)</code> → <code>loss = criterion(...)</code> → <code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code></span>.</li><li>في نهاية كل Epoch افتح <code>with torch.no_grad():</code> على <code>validloader</code>، واحفظ <code>model.state_dict()</code> عبر <code>torch.save</code> فقط إذا تحسنت <code>val_acc &gt; max_acc</code>.</li></ol></div>
 
         <div class="callout trap">
           <span class="callout-title">⚠️ فخّان مهمان في حلقة التدريب والتحقق:</span>
@@ -487,7 +487,7 @@ with torch.<input class="blank-input" data-answer="no_grad" placeholder="???" />
       { tag: "تدريب", front: "<code>Validation</code> vs <code>Testing</code>", back: "Validation بعد كل Epoch؛ Testing مرة واحدة بعد انتهاء كامل التدريب." },
       { tag: "تشخيص", front: "كيف تكتشف <code>Overfitting</code>؟", back: "Train loss ينخفض بينما Validation loss يرتفع وتتسع الفجوة بين الدقتين." },
       { tag: "تشخيص", front: "كيف تكتشف <code>Underfitting</code>؟", back: "كل من Train و Validation loss يبقيان مرتفعين والدقة منخفضة." },
-      { tag: "PyTorch", front: "الخطوات الثلاث للتدريب", back: "<code>optimizer.zero_grad()</code> ← <code>loss.backward()</code> ← <code>optimizer.step()</code>." },
+      { tag: "PyTorch", front: "الخطوات الثلاث للتدريب", back: "<span class='ltr'><code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code></span>." },
       { tag: "تحقق", front: "دور <code>torch.no_grad()</code> في Validation", back: "إيقاف حساب التدرجات أثناء التحقق لتوفير الذاكرة وتسريع التقييم." },
       { tag: "معمارية", front: "تسلسل المجموعة الالتفافية في الجلسة 6", back: "<code>Conv2d → BatchNorm2d → ReLU → MaxPool2d</code>." },
       { tag: "حفظ", front: "<code>torch.save(model.state_dict(), path)</code>", back: "حفظ أوزان أفضل نموذج عند تحسن دقة التحقق (<code>val_acc &gt; max_acc</code>)." },

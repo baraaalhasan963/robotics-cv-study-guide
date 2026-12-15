@@ -200,10 +200,10 @@ window.Q_S6 = [
   {
     q: "ما الترتيب الإلزامي لخطوات التحديث الثلاث في حلقة التدريب؟",
     options: [
-      "<code>loss.backward()</code> ← <code>optimizer.zero_grad()</code> ← <code>optimizer.step()</code>",
-      "<code>optimizer.step()</code> ← <code>loss.backward()</code> ← <code>optimizer.zero_grad()</code>",
-      "<code>optimizer.zero_grad()</code> ← <code>loss.backward()</code> ← <code>optimizer.step()</code>",
-      "<code>optimizer.zero_grad()</code> ← <code>optimizer.step()</code> ← <code>loss.backward()</code>"
+      "<span class='ltr'><code>loss.backward()</code> → <code>optimizer.zero_grad()</code> → <code>optimizer.step()</code></span>",
+      "<span class='ltr'><code>optimizer.step()</code> → <code>loss.backward()</code> → <code>optimizer.zero_grad()</code></span>",
+      "<span class='ltr'><code>optimizer.zero_grad()</code> → <code>loss.backward()</code> → <code>optimizer.step()</code></span>",
+      "<span class='ltr'><code>optimizer.zero_grad()</code> → <code>optimizer.step()</code> → <code>loss.backward()</code></span>"
     ],
     answer: 2,
     explain: "تصفير التدرجات القديمة، ثم حساب التدرجات الجديدة، ثم تحديث الأوزان بناءً عليها."
